@@ -1,0 +1,28 @@
+panelprimer 0.2.0 design report
+
+Targets: 19 intervals, 2760 bases.
+Amplicons designed: 20 of 20 planned. Amplicons that could not be designed: 0 (none).
+Amplicons per pool: pool 1: 10, pool 2: 10.
+Amplicon size: smallest 558, median 601, largest 655 (requested 540 to 660).
+Primer melting temperature: lowest 60.9, median 61.5, highest 61.8 (requested 60.0 to 63.0).
+Target bases lying between primers of at least one amplicon: 2760 of 2760 (100.00 percent). Targets not fully covered: none.
+
+Primer-dimer optimisation.
+Dimer score used: Equation 2 of the SADDLE paper.
+Dimer burden of the pools (arbitrary units): 9063 with the best primer pair of each amplicon taken alone, 2145 after optimisation (76 percent lower).
+Interactions that pair the 3' end of one primer with another primer in the same pool, by nearest-neighbour thermodynamics: 9 at -5.0 kilocalories per mole or below before optimisation and 4 after; of these, 0 before and 0 after are at -8.0 kilocalories per mole or below. Strongest before: -7.71. Strongest after: -5.67. Amplicons changed in the final thermodynamic pass: 0.
+
+Specificity and variants.
+Primers were searched against the whole genome. Predicted off-target products between primers sharing a pool: 0. Possible longer products between neighbouring amplicons sharing a pool: 2.
+Amplicons with a primer that also binds elsewhere in the genome: none.
+Primers were checked against common variants. Amplicons with a primer over a variant at or above the frequency limit: none.
+
+Items to look at before ordering.
+Amplicons designed with relaxed primer limits: none.
+Amplicons outside the requested size window: none.
+Amplicons with extreme base composition, which often amplify poorly: CEBPA_2, CEBPA_1, CEBPA_3.
+
+Notes.
+None.
+
+Run time: 24 seconds.

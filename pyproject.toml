@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nano-pcr"
+dynamic = ["version"]
+description = "Multiplex PCR primer panel design for DNA and RNA fusion amplicon sequencing on Oxford Nanopore"
+readme = "README.md"
+license = {text = "GPL-3.0-or-later"}
+requires-python = ">=3.10"
+dependencies = [
+    "primer3-py>=2.0",
+    "pysam>=0.22",
+    "pybwa>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pyahocorasick>=2.0",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+nano-pcr = "nano_pcr.__main__:main"
+nano_pcr = "nano_pcr.__main__:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "nano_pcr.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"nano_pcr.core" = ["resources/*.bed"]
+"nano_pcr.rna" = ["data/*.tsv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 128
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["B905"]

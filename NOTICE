@@ -1,0 +1,47 @@
+nano_pcr
+Copyright (C) 2026 Nikhil Patkar's Research Group, ACTREC, Tata Memorial Centre
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version (SPDX-License-Identifier: GPL-3.0-or-later).
+
+-------------------------------------------------------------------------------
+Third-Party Runtime Dependencies and Licences
+-------------------------------------------------------------------------------
+
+nano_pcr is clean-room Python source code and copies no source files from external
+primer-design tools. At runtime it links to the following open-source libraries:
+
+1. primer3-py / libprimer3
+   Licence: GNU General Public License v2.0 or later (GPL-2.0-or-later)
+   Upstream: https://github.com/libnano/primer3-py and https://primer3.org
+
+2. pybwa / Burrows-Wheeler Aligner (bwa)
+   Licence: MIT wrapper (Fulcrum Genomics LLC) statically linking libbwa
+   (Copyright Heng Li, GNU General Public License v3.0 or later, GPL-3.0-or-later)
+   Upstream: https://github.com/fulcrumgenomics/pybwa and https://github.com/lh3/bwa
+
+3. pysam / htslib
+   Licence: MIT / BSD
+   Upstream: https://github.com/pysam-developers/pysam
+
+-------------------------------------------------------------------------------
+Algorithm Provenance and Patent Notice
+-------------------------------------------------------------------------------
+
+Pool-level primer-dimer estimation and simulated annealing optimisation follow
+published methods described in DESIGN_BASIS.md, in particular:
+
+  - Xie NG et al. Designing highly multiplex PCR primer sets with Simulated
+    Annealing Design using Dimer Likelihood Estimation (SADDLE).
+    Nature Communications 13, 1881 (2022). https://doi.org/10.1038/s41467-022-29500-4
+  - Wang MX et al. Olivar: towards automated variant aware primer design for
+    multiplex tiled amplicon sequencing of pathogens.
+    Nature Communications 15, 6306 (2024). https://doi.org/10.1038/s41467-024-49957-9
+
+Notice: Xie et al. (2022) declare a patent application filed by Rice University
+(licensed to NuProbe Global) on the multiplex primer design algorithm presented
+in that manuscript. Users planning commercial distribution of software or primer
+kits should verify patent status and territorial applicability in their
+jurisdictions.

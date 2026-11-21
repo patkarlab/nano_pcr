@@ -1,0 +1,33 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments & wheels
+.venv/
+venv/
+wheels/
+
+# Packaging / build outputs
+build/
+dist/
+*.egg-info/
+src/*.egg-info/
+
+# Design run outputs
+*_output/
+panel_output/
+pilot_output/
+
+# Large reference indexes & temporary tabix indexes
+*.bwt
+*.pac
+*.ann
+*.amb
+*.sa
+*.fai
+*.dict
+!tests/data/**
+!examples/**
