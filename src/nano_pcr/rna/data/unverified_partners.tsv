@@ -1,0 +1,14 @@
+# Quarantine audit table of reported partner genes excluded from fusions.tsv because published reports
+# rely solely on karyotype/FISH, long-distance inverse PCR without spliced cDNA sequencing, or ambiguous
+# obsolete exon numbering not yet reconciled to a MANE/RefSeq GRCh38 transcript.
+gene5	gene3	disease	source_references	quarantine_reason
+KMT2A	LOC100132287	AML	PMID:37279087	Genomic LDI-PCR intergenic/non-MANE locus without validated spliced RefSeq mRNA junction
+KMT2A	NRG2	AML	Mitelman;PMID:37279087	Single-case cytogenetic/genomic report without confirmed RefSeq exon-exon cDNA sequence
+KMT2A	CLIP2	AML	PMID:37279087	Rare singleton partner pending RefSeq MANE exon-boundary confirmation
+NUP98	IQCG	T-ALL/AML	PMID:32589707	Single-case report; transcript isoform and exact RefSeq exon junction require cDNA verification
+NUP98	LOC348801	AML	PMID:32589707	Uncharacterised noncoding locus lacking stable RefSeq NM_ accession
+PDGFRB	GOLGA4	MLN-eo	Mitelman;PMID:28209720	Cytogenetic/FISH report with heterogeneous coiled-coil exon usage not pinned to MANE Select
+PDGFRB	PRKG2	MLN-eo	PMID:28209720	Rare MLN-eo case report; 5' donor exon numbering differs across transcript isoforms
+FGFR1	FGFR1OP2	MLN-eo	PMID:28209720	Rare MLN-eo partner; exact exon boundary on GRCh38 MANE transcript pending verification
+JAK2	OFD1	Ph-like ALL	PMID:27835862	Rare singleton report; exon junction coordinates not confirmed in primary text
+PAX5	DACH1	B-ALL	Mitelman;PMID:30643249	Cytogenetic t(9;13) report without recurrent validated cDNA junction coordinates

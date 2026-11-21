@@ -3,6 +3,21 @@
 All notable changes to `nano_pcr` are documented in this file.
 Versioning follows [Semantic Versioning](https://semver.org/): versions `0.y.z` denote pre-production releases prior to wet-lab validation; `1.0.0` is reserved for the bench-validated clinical production release.
 
+## [0.2.3] - 2026-11-21
+
+### Added
+- **Curated haematological malignancy fusion & PTD catalog (`src/nano_pcr/rna/data/`):**
+  - `transcripts.tsv`: 148 pinned GRCh38 RefSeq/MANE Select transcripts with chromosome, strand, and paralog-family annotations, harmonised with `RNA_Seq_panel_v2`.
+  - `fusions.tsv`: 376 expanded splice/exonic/PTD junctions across 151 gene pairs spanning WHO-HAEM5, ICC 2022, Meyer et al. 2023 (*KMT2A* recombinome), *NARASIMHA* (*Blood Cancer J.* 2020; including *KMT2A::MTMR2*, *KMT2A::USP2*, *TCF3::ONECUT3*, *ETV6::DNM2*, *PAG1::PDGFRA*), Ph-like ALL, MLN-eo (*FIP1L1::PDGFRA* intra-exonic zone), *KMT2A*-PTD (`e8-11::e2/e3`), and **B-ALL *PAX5*-PTD / *PAX5* intragenic amplification (`e5::e2`, `e7::e2`)**, tagged by `panel_group` (`myeloid`, `lymphoid`, `both`), `clinical_tier`, and `poc` preset.
+  - `controls.tsv`: pseudogene-free intron-spanning (`> 3,000 bp`) endogenous adequacy controls (*GUSB* moderate expression and *TBP* low-abundance sentinel).
+  - `unverified_partners.tsv` & `unsupported_mechanisms.tsv`: transparent quarantine/audit tables for karyotype/FISH-only singletons and enhancer-hijacking / single-exon ITD targets (*IGH::CRLF2*, *IGH::DUX4*, *inv(3)* *GATA2::MECOM*, *FLT3*-ITD, *UBTF*-TD).
+- **Turnkey Proof-of-Concept example & catalog CI tests:**
+  - `examples/poc_combined/` (`poc_settings.ini` + `dna_poc_targets.bed`) demonstrating a `1 DNA + 1 RNA` Proof-of-Concept run with `--select`.
+  - `tests/test_rna_catalog.py` verifying catalog cross-references, presets, PTD divergence rules, and bundled package-data loading on every push.
+
+### Clinical / Panel Impact
+- Ready-to-run Proof-of-Concept and lineage-modular (*AML* / *ALL* / *pan-haeme*) RNA + DNA panel design out of the box once pointed at a local `hg38.fa` and RefSeq GFF3 annotation.
+
 ## [0.2.2] - 2026-11-21
 
 ### Added

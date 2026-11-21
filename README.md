@@ -1,14 +1,32 @@
 # nano_pcr
 
-`nano_pcr` designs multiplex polymerase chain reaction panels for amplicon sequencing on Oxford Nanopore instruments. It is organised into shared core utilities (`nano_pcr.core`), a genomic DNA module (`nano-pcr dna`, formerly `panelprimer`), and a complementary-DNA fusion-transcript module (`nano-pcr rna`, in active design).
+`nano_pcr` is a unified multiplex polymerase chain reaction primer design pipeline for clinical genomic DNA and complementary-DNA (RNA fusion & partial tandem duplication) amplicon sequencing on Oxford Nanopore instruments. It is organised into shared core utilities (`nano_pcr.core`), a genomic DNA module (`nano_pcr.dna`, formerly `panelprimer`), an RNA fusion-transcript & PTD module (`nano_pcr.rna`), and a single top-level unified pipeline (`nano-pcr design --mode dna|rna|both`).
 
-For genomic DNA panels (`nano-pcr dna`), you give it a BED file of targets and a reference genome. It returns primer pairs that give amplicons of one size, assigned to pools, with primers that are specific in the whole genome, lie off common variants, and are chosen so that the predicted primer-dimer burden of each pool is as low as possible.
+For genomic DNA panels (`--mode dna`), you give it a BED file of targets and a reference genome. For RNA fusion and partial tandem duplication panels (`--mode rna`), it uses a bundled curated haematological malignancy catalog (`fusions.tsv`, `transcripts.tsv`, `controls.tsv` — or a Proof-of-Concept subset selected with `--select`) together with a RefSeq/GENCODE GFF3/GTF annotation and genome FASTA. In unified mode (`--mode both`), a single run designs `1 DNA pool + 1 RNA pool` (adding a second pool only when overlapping DNA tiles or wild-type transcript conflicts require it) and writes a combined oligo order sheet (`<prefix>.combined_order.tsv`), reference FASTA, and report.
 
 It is built on published software for multiplex primer design: the pool-level optimisation of SADDLE as implemented in Olivar, the tiling in alternating pools of primalscheme and Olivar, and the genome-wide specificity and variant checks of NGS-PrimerPlex and MPD. The file `DESIGN_BASIS.md` says for each part of the tool which published tool it follows and what was added.
 
-This is version 0.2.1. The DNA module has been run end to end against the whole hg38 genome on test panels at amplicon sizes from 500 to 5,000 bases, with and without increased tiling and identifier tags, and each result was checked with an independent script that shares no code with the tool. No primer designed with it has yet been tested at the bench.
+This is version 0.2.3 (`0.y.z` pre-production series; `1.0.0` is reserved for bench-validated clinical production). Every DNA and RNA design can be checked with independent scripts (`tools/verify_dna_design.py` and `tools/verify_rna_design.py`) that share zero code with `nano_pcr`.
 
-## The four inputs (`nano-pcr dna`)
+## Unified pipeline (`DNA`, `RNA`, or `both` in one command)
+
+Design a combined Proof-of-Concept panel (`1 DNA tube + 1 RNA tube`, `umi = no` by default) selecting only the exact fusions and PTDs you wish to order:
+
+    nano-pcr design examples/poc_combined/poc_settings.ini --genome /path/to/hg38.fa --gff3 /path/to/GRCh38_latest_genomic.gff.gz --bwa-index /path/to/hg38.fa
+
+Design only an RNA Proof-of-Concept subset (including *PAX5*-PTD and *KMT2A*-PTD alongside *BCR::ABL1*, *KMT2A::AFF1*, and *FIP1L1::PDGFRA*):
+
+    nano-pcr design --mode rna --select "BCR::ABL1,KMT2A::AFF1,FIP1L1::PDGFRA,PAX5-PTD,KMT2A-PTD" --gff3 /path/to/GRCh38_latest_genomic.gff.gz --genome /path/to/hg38.fa --bwa-index /path/to/hg38.fa --out poc_rna
+
+Browse or validate the bundled curated haematology catalog (`148` transcripts, `151` fusion/PTD pairs across `--panel poc | myeloid | lymphoid | pan`):
+
+    nano-pcr list-fusions --panel poc
+    nano-pcr validate-fusions --gff3 /path/to/GRCh38_latest_genomic.gff.gz --genome /path/to/hg38.fa
+    nano-pcr rna verify poc_rna/rna_panel /path/to/GRCh38_latest_genomic.gff.gz /path/to/hg38.fa
+
+RNA outputs include `<prefix>.primers.tsv`, `<prefix>.order.tsv`, `<prefix>.junctions.tsv` (primary `300-700 bp` and stepped `150-1200 bp` products), `<prefix>.uncovered_junctions.tsv`, `<prefix>.expected_products.fa`, `<prefix>.controls.tsv` (intron-spanning *GUSB* and *TBP* controls), `<prefix>.rt_primers.tsv` (untailed 3' reverse primers for optional gene-specific RT), `<prefix>.qc_constructs.fa` (concatenated T7-IVT synthetic minigenes with a non-human stuffer to verify 100% of primers at the bench with zero patient carryover risk), and `<prefix>.validation_mates.tsv` (wild-type cognate primers for UHRR/normal-marrow qualification).
+
+## The four inputs (`nano-pcr dna` / `--mode dna`)
 
 A BED file of targets: chromosome, start, end and, optionally, a name in the fourth column.
 

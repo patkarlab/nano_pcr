@@ -1,0 +1,6 @@
+# Intron-spanning endogenous housekeeping controls for nano_pcr RNA fusion panels.
+# Both GUSB and TBP lack processed intronless pseudogenes in GRCh38 and span > 3,000 bp of genomic intron,
+# ensuring gDNA carries zero amplifiable template while reporting moderate and low-abundance mRNA/RT adequacy.
+control_id	gene	tx_id	exon_f	exon_r	expression_level	min_intron_bp	notes
+GUSB_e8_e11	GUSB	NM_000181.4	8	11	moderate	3000	Europe-Against-Cancer (EAC) reference control; pseudogene-free
+TBP_e3_e6	TBP	NM_003194.5	3	6	low	3000	Low-copy (~10-30 copies/cell) mRNA & RT sensitivity sentinel; pseudogene-free

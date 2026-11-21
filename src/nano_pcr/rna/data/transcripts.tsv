@@ -1,0 +1,151 @@
+# Curated GRCh38 RefSeq transcripts for nano_pcr RNA fusion & PTD panels.
+# Accessions are harmonised with patkarlab RNA_Seq_panel_v2 and NCBI MANE Select (GRCh38.p14).
+gene	tx_id	chrom	strand	paralog_family	notes
+ABL1	NM_005157.6	chr9	+	ABL	MANE Select; exon 2 = canonical a2
+ABL2	NM_007314.4	chr1	-	ABL	MANE Select
+ABI1	NM_001178119.2	chr10	-	ABI	KMT2A partner
+ABI2	NM_001282925.2	chr2	+	ABI	KMT2A partner
+ACIN1	NM_014977.4	chr14	-		NUTM1 5' partner
+AFDN	NM_001040000.3	chr6	+		KMT2A partner (AF6)
+AFF1	NM_001166693.2	chr4	+	AFF	MANE Select (AF4)
+AFF3	NM_002285.3	chr2	-	AFF	KMT2A partner (LAF4)
+AFF4	NM_014423.4	chr5	-	AFF	KMT2A partner (AF5q31)
+ALK	NM_004304.5	chr2	-		MANE Select
+ARID1B	NM_001374828.1	chr6	+		ZNF384 5' partner
+ATF7IP	NM_018179.5	chr12	+		JAK2 and PDGFRB 5' partner
+ATXN7L3	NM_001382309.1	chr17	-		UBTF::ATXN7L3 3' partner
+AUTS2	NM_015570.4	chr7	+		PAX5 3' partner
+BCL11B	NM_138576.4	chr14	-		ZEB2::BCL11B 3' partner
+BCL9	NM_004326.4	chr1	+		MEF2D 3' partner
+BCOR	NM_001123385.2	chrX	-		RARA/PAX5 partner
+BCR	NM_004327.4	chr22	+		MANE Select (p210/p190/p230)
+BPTF	NM_182641.4	chr17	+		NUP98 3' partner
+BRD9	NM_023924.5	chr5	-		NUTM1 5' partner
+CABIN1	NM_012295.4	chr22	+		NARASIMHA CABIN1::ABL1 5' partner
+CBFA2T3	NM_005187.6	chr16	-		CBFA2T3::GLIS2, RUNX1::CBFA2T3, NFIA::CBFA2T3
+CBFB	NM_022845.3	chr16	+		MANE Select; CBFB::MYH11 5' partner
+CBL	NM_005188.4	chr11	+		KMT2A partner
+CCDC88C	NM_001080414.4	chr14	-		PDGFRB 5' partner
+CDK5RAP2	NM_018249.6	chr9	-		PDGFRA 5' partner
+CNTRL	NM_007018.5	chr9	+		FGFR1 5' partner
+CPSF6	NM_007007.4	chr12	+		RARG 5' partner
+CREBBP	NM_004380.3	chr16	-	KAT3	MANE Select; KAT6A/KMT2A/ZNF384 partner
+CRLF2	NM_022148.4	chrX	-		PAR1; P2RY8::CRLF2 3' partner
+CSF1R	NM_001288705.3	chr5	-		Ph-like ALL 3' kinase
+CUX1	NM_001202543.2	chr7	+		NUTM1 5' partner
+DAZAP1	NM_018959.4	chr19	+		MEF2D 3' partner
+DDX10	NM_004398.4	chr11	+		NUP98 3' partner
+DDX3X	NM_001356.5	chrX	+		MLLT10 5' partner
+DEK	NM_003472.4	chr6	-		DEK::NUP214 5' partner
+DNM2	NM_001005360.3	chr19	+		NARASIMHA ETV6::DNM2 3' partner
+EBF1	NM_024007.5	chr5	-		EBF1::PDGFRB 5' partner
+ELL	NM_006532.4	chr19	-		KMT2A 3' partner
+EP300	NM_001429.4	chr22	+	KAT3	ZNF384/KMT2A/KAT6A partner
+EPS15	NM_001981.4	chr1	-		KMT2A 3' partner
+ERG	NM_182918.4	chr21	-		FUS::ERG 3' partner
+ETV6	NM_001987.5	chr12	+		MANE Select; promiscuous 5' hub (and rare 3' partner)
+EWSR1	NM_005243.4	chr22	+		ZNF384 5' partner
+FGFR1	NM_023110.3	chr8	-		MANE Select; MLN-eo 3' kinase
+FIP1L1	NM_030917.4	chr4	+		MANE Select; FIP1L1::PDGFRA 5' partner
+FLT3	NM_004119.3	chr13	-		MANE Select; MLN-eo 3' kinase
+FOXP1	NM_032682.6	chr3	-		ABL1 and PAX5 partner
+FUS	NM_004960.4	chr16	+		FUS::ERG 5' partner
+GATA1	NM_002049.4	chrX	+		MYB::GATA1 3' partner
+GLIS2	NM_032575.3	chr16	+		CBFA2T3::GLIS2 3' partner
+GUSB	NM_000181.4	chr7	-		Moderate-expression housekeeping control (pseudogene-free)
+HLF	NM_002126.5	chr17	+		TCF3::HLF 3' partner
+HMBS	NM_000190.4	chr11	+		Optional low-to-moderate housekeeping control
+HNRNPUL1	NM_007040.6	chr19	+		MEF2D 3' partner
+HOXA9	NM_152739.4	chr7	-	HOXA	NUP98 3' partner
+HOXA10	NM_018951.4	chr7	-	HOXA	NUP98 3' partner
+HOXA11	NM_005523.6	chr7	-	HOXA	NUP98 3' partner
+HOXA13	NM_000522.5	chr7	-	HOXA	NUP98 3' partner
+HOXC11	NM_014212.4	chr12	+	HOXC	NUP98 3' partner
+HOXD13	NM_000523.4	chr2	+	HOXD	NUP98 3' partner
+IKZF1	NM_006060.6	chr7	+		IKZF1::NUTM1 5' partner
+JADE2	NM_001289984.2	chr5	+		NUP98 3' partner
+JAK2	NM_004972.4	chr9	+		MANE Select; Ph-like ALL / MLN-eo 3' kinase
+KAT6A	NM_006766.5	chr8	-		KAT6A::CREBBP 5' partner
+KDM5A	NM_001042603.3	chr12	-		NUP98::KDM5A 3' partner
+KIF5B	NM_004521.3	chr10	-		PDGFRA/ALK 5' partner
+KMT2A	NM_001197104.2	chr11	+		MANE Select (36 exons); 5' hub and KMT2A-PTD
+MAML2	NM_032427.4	chr11	-		KMT2A 3' partner
+MECOM	NM_004991.4	chr3	-		ETV6::MECOM and RUNX1::MECOM 3' partner
+MEF2D	NM_005920.4	chr1	-		MANE Select; B-ALL 5' hub
+MLF1	NM_001369783.1	chr3	+		NPM1::MLF1 3' partner
+MLLT1	NM_005934.4	chr19	-	MLLT	KMT2A partner (ENL)
+MLLT3	NM_004529.4	chr9	-	MLLT	KMT2A partner (AF9)
+MLLT6	NM_005937.4	chr17	+		KMT2A partner (AF17)
+MLLT10	NM_001195626.3	chr10	+		KMT2A, PICALM, and DDX3X 3' partner (AF10)
+MLLT11	NM_006818.4	chr1	+		KMT2A partner (AF1q)
+MNX1	NM_005515.4	chr7	-		Pediatric AML MNX1::ETV6 5' partner
+MRTFA	NM_020831.6	chr22	-		RBM15::MRTFA (MKL1) 3' partner
+MTMR2	NM_016156.6	chr11	-		NARASIMHA KMT2A::MTMR2 3' partner
+MYB	NM_001130173.2	chr6	+		MYB::GATA1 5' partner
+MYH11	NM_002474.3	chr16	-		MANE Select (SMMHC); CBFB::MYH11 3' partner
+NFIA	NM_001134673.4	chr1	+		NFIA::CBFA2T3 5' partner
+NIN	NM_020921.5	chr14	-		PDGFRB 5' partner
+NPM1	NM_002520.7	chr5	+		NPM1::RARA, NPM1::MLF1, NPM1::ALK 5' partner
+NSD1	NM_022455.5	chr5	+		NUP98::NSD1 3' partner
+NTRK3	NM_001012338.3	chr15	-	NTRK	ETV6::NTRK3 3' kinase
+NUMA1	NM_006185.4	chr11	-		NUMA1::RARA 5' partner
+NUP214	NM_005085.4	chr9	+		DEK::NUP214 / SET::NUP214 (3') and NUP214::ABL1 (5')
+NUP98	NM_016320.5	chr11	-		MANE Select; AML/T-ALL 5' hub
+NUTM1	NM_001284292.2	chr15	+		B-ALL 3' hub
+ONECUT3	NM_001080488.3	chr19	+		NARASIMHA TCF3::ONECUT3 3' partner
+P2RY8	NM_178129.5	chrX	-		PAR1; P2RY8::CRLF2 noncoding exon-1 5' partner
+PAG1	NM_018440.4	chr8	-		PAG1::ABL2 and NARASIMHA PAG1::PDGFRA 5' partner
+PAX5	NM_016734.3	chr9	-		MANE Select; B-ALL 5' hub and PAX5-PTD (iAmp exons 2-5/2-7)
+PBX1	NM_002585.4	chr1	+		TCF3::PBX1 3' partner
+PCM1	NM_006197.4	chr8	+		PCM1::JAK2 5' partner
+PDE4DIP	NM_001002811.2	chr1	-		PDGFRB 5' partner
+PDGFRA	NM_006206.6	chr4	+	PDGFR	MANE Select; MLN-eo 3' kinase (exon 12 intra-exonic break)
+PDGFRB	NM_002609.4	chr5	-	PDGFR	MANE Select; MLN-eo / Ph-like ALL 3' kinase
+PHF23	NM_024297.3	chr17	-		NUP98 3' partner
+PICALM	NM_007166.4	chr11	-		PICALM::MLLT10 and KMT2A::PICALM
+PML	NM_033238.3	chr15	+		PML::RARA (bcr1/bcr2/bcr3) and PAX5::PML
+PRDM16	NM_022114.4	chr1	+		RUNX1::PRDM16 3' partner
+PRRX1	NM_022716.4	chr1	+		NUP98::PRRX1 3' partner
+PSIP1	NM_033222.5	chr9	-		NUP98::PSIP1 (LEDGF) 3' partner
+RANBP2	NM_006267.5	chr2	+		RANBP2::ABL1 and RANBP2::ALK 5' partner
+RAP1GDS1	NM_001100426.2	chr4	+		NUP98::RAP1GDS1 3' partner in T-ALL
+RARA	NM_000964.4	chr17	+	RARA_FAM	MANE Select; APL 3' hub (exon 3)
+RARG	NM_000966.6	chr12	-	RARA_FAM	Variant APL 3' hub
+RBM15	NM_022768.5	chr1	+		AMKL RBM15::MRTFA 5' partner
+RCSD1	NM_052862.4	chr1	+		ABL1 and ABL2 5' partner
+RUNX1	NM_001754.5	chr21	-		MANE Select (AML1c; exon 6 = Runt 3' donor, exon 3 = ETV6::RUNX1 acceptor)
+RUNX1T1	NM_004349.4	chr8	-		RUNX1::RUNX1T1 (ETO) 3' partner
+SEPTIN2	NM_001008491.3	chr2	+	SEPTIN	KMT2A 3' partner
+SEPTIN5	NM_002688.6	chr22	+	SEPTIN	KMT2A 3' partner
+SEPTIN6	NM_145799.4	chrX	-	SEPTIN	KMT2A 3' partner
+SEPTIN9	NM_001113491.2	chr17	+	SEPTIN	KMT2A 3' partner
+SEPTIN11	NM_018243.4	chr4	+	SEPTIN	KMT2A 3' partner
+SET	NM_003011.4	chr9	+		SET::NUP214 5' partner
+SFPQ	NM_005066.3	chr1	-		SFPQ::ABL1 5' partner
+SNX2	NM_003100.4	chr5	+		SNX2::ABL1 5' partner
+SPI1	NM_003120.3	chr11	-		T-ALL SPI1 3' partner
+SQSTM1	NM_003900.5	chr5	+		SQSTM1::NUP214 5' partner
+SSBP2	NM_012446.4	chr5	-		JAK2, PDGFRB, and CSF1R 5' partner
+STAT5B	NM_012448.4	chr17	-		STAT5B::RARA 5' partner
+STIL	NM_001048166.2	chr1	-		T-ALL STIL::TAL1 noncoding exon-1 5' partner
+STMN1	NM_005563.4	chr1	-		STMN1::SPI1 5' partner
+STRN	NM_003162.4	chr2	-		STRN::PDGFRA 5' partner
+TAF15	NM_139215.3	chr17	+		TAF15::ZNF384 5' partner
+TAL1	NM_001290403.2	chr1	-		STIL::TAL1 3' partner
+TBP	NM_003194.5	chr6	+		Low-copy (~10-30 copies/cell) housekeeping control (pseudogene-free)
+TCF3	NM_003200.5	chr19	-		MANE Select (E2A); B-ALL 5' hub
+TCF4	NM_001083962.2	chr18	-		TCF4::SPI1 5' partner
+TET1	NM_030625.3	chr10	+		KMT2A::TET1 3' partner
+TNIP1	NM_001252385.2	chr5	-		TNIP1::PDGFRB 5' partner
+TOP1	NM_003286.4	chr20	+		NUP98::TOP1 3' partner
+TPM3	NM_152263.4	chr1	-		TPM3::PDGFRB 5' partner
+UBTF	NM_014233.4	chr17	-		UBTF::ATXN7L3 5' partner
+USP2	NM_004205.5	chr11	-		NARASIMHA KMT2A::USP2 3' partner
+ZBTB16	NM_006006.6	chr11	+		ZBTB16::RARA (PLZF) 5' partner
+ZC3HAV1	NM_020119.4	chr7	-		ZC3HAV1::ABL2 5' partner
+ZEB2	NM_014795.4	chr2	-		ZEB2::PDGFRB and ZEB2::BCL11B 5' partner
+ZMIZ1	NM_020338.4	chr10	+		ZMIZ1::ABL1 5' partner
+ZMYM2	NM_003453.4	chr13	+		ZMYM2::FGFR1 and ZMYM2::FLT3 5' partner
+ZNF384	NM_001385745.1	chr12	-		MANE Select; MPAL/B-ALL 3' hub
+ZNF521	NM_015461.3	chr18	-		PAX5::ZNF521 3' partner
+ZNF618	NM_133374.4	chr9	+		ZNF618::NUTM1 5' partner

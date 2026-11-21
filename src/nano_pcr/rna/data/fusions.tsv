@@ -1,0 +1,173 @@
+# Curated haematological malignancy RNA fusion & partial tandem duplication (PTD) catalog.
+# Exon numbers are 1-based transcript exon indices on the pinned GRCh38 RefSeq accessions in transcripts.tsv.
+# Primary sources: WHO-HAEM5 (PMID:35732831), ICC 2022 (PMID:35767897), Meyer et al. 2023 KMT2A recombinome
+# (PMID:37279087), NARASIMHA Patkar et al. 2020 (PMID:32341336 / PMC7200652), NUP98 review Michmerhuizen et al.
+# 2020 (PMID:32589707), Ph-like ALL Roberts et al. (PMID:25207766, PMID:27835862), B-ALL taxonomy & PAX5amp
+# Gu et al. 2019 (PMID:30643249) / Schwab et al. 2017 (PMID:29296788), MLN-eo Reiter & Gotlib (PMID:28209720).
+fusion_id	gene5	tx5	exon5	gene3	tx3	exon3	junction_class	exonic_zone3	cryptic_insertion_max	reading_frame	panel_group	clinical_tier	poc	is_reciprocal	disease	references	verification_status	background_note
+# --- Partial Tandem Duplications / Intragenic Amplifications (divergent on linear WT mRNA; quantitative over circRNA) ---
+PAX5_PTD	PAX5	NM_016734.3	5,7	PAX5	NM_016734.3	2	itd_ptd		0	in_frame	lymphoid	1	yes	no	B-ALL (PAX5alt/PAX5amp)	PMID:29296788;PMID:30643249;PMID:37673461	verified	circRNA_backsplicing_quantitative_only
+KMT2A_PTD_e2	KMT2A	NM_001197104.2	8,9,10,11	KMT2A	NM_001197104.2	2	itd_ptd		0	in_frame	myeloid	1	yes	no	AML/MDS	PMID:35862780;PMID:37673461	verified	circRNA_backsplicing_quantitative_only
+KMT2A_PTD_e3	KMT2A	NM_001197104.2	8,10	KMT2A	NM_001197104.2	3	itd_ptd		0	in_frame	myeloid	1	no	no	AML/MDS	PMID:35862780;PMID:37673461	verified	circRNA_backsplicing_quantitative_only
+# --- BCR::ABL1 (CML, Ph+ ALL, MPAL) ---
+BCR_ABL1_p210	BCR	NM_004327.4	13,14	ABL1	NM_005157.6	2	canonical_exon_exon		0	in_frame	both	1	yes	no	CML/Ph+ALL	PMID:35732831;PMID:35767897	verified	
+BCR_ABL1_p190	BCR	NM_004327.4	1	ABL1	NM_005157.6	2	canonical_exon_exon		0	in_frame	both	1	yes	no	Ph+ALL/CML	PMID:35732831;PMID:35767897	verified	
+BCR_ABL1_p230	BCR	NM_004327.4	19	ABL1	NM_005157.6	2	canonical_exon_exon		0	in_frame	myeloid	1	no	no	CML/CNL	PMID:35732831	verified	
+BCR_ABL1_atypical	BCR	NM_004327.4	6,8	ABL1	NM_005157.6	2	canonical_exon_exon		0	in_frame	both	2	no	no	CML/Ph+ALL	PMID:30760869	verified	
+BCR_ABL1_a3	BCR	NM_004327.4	1,13,14	ABL1	NM_005157.6	3	canonical_exon_exon		0	in_frame	both	2	no	no	CML/Ph+ALL	PMID:30760869	verified	
+# --- ABL1 & ABL2 Kinase Fusions (Ph-like ALL, T-ALL, MPN) ---
+NUP214_ABL1	NUP214	NM_005085.4	23,29,31,32,34	ABL1	NM_005157.6	2,3	canonical_exon_exon		0	in_frame	lymphoid	1	yes	no	T-ALL/Ph-like ALL	PMID:15361874;PMID:25207766	verified	
+ETV6_ABL1	ETV6	NM_001987.5	4,5	ABL1	NM_005157.6	2	canonical_exon_exon		0	in_frame	both	1	yes	no	MLN-eo/Ph-like ALL	PMID:25207766;PMID:32341336	verified	
+RANBP2_ABL1	RANBP2	NM_006267.5	18	ABL1	NM_005157.6	2	canonical_exon_exon		0	in_frame	lymphoid	1	no	no	Ph-like ALL	PMID:25207766;PMID:32341336	verified	
+ZMIZ1_ABL1	ZMIZ1	NM_020338.4	18	ABL1	NM_005157.6	2	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL/T-ALL	PMID:25207766	verified	
+RCSD1_ABL1	RCSD1	NM_052862.4	3	ABL1	NM_005157.6	4	canonical_exon_exon		0	in_frame	lymphoid	1	no	no	Ph-like ALL	PMID:25207766	verified	
+SFPQ_ABL1	SFPQ	NM_005066.3	9	ABL1	NM_005157.6	4	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:25207766	verified	
+FOXP1_ABL1	FOXP1	NM_032682.6	12	ABL1	NM_005157.6	4	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:25207766	verified	
+SNX2_ABL1	SNX2	NM_003100.4	3	ABL1	NM_005157.6	4	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:25207766	verified	
+CABIN1_ABL1	CABIN1	NM_012295.4	24	ABL1	NM_005157.6	2	canonical_exon_exon		0	in_frame	both	2	no	no	MPN/ALL (NARASIMHA)	PMID:32341336	verified_gene_pair_check_exon_on_build	
+RCSD1_ABL2	RCSD1	NM_052862.4	3	ABL2	NM_007314.4	5	canonical_exon_exon		0	in_frame	lymphoid	1	no	no	Ph-like ALL	PMID:25207766	verified	
+PAG1_ABL2	PAG1	NM_018440.4	2	ABL2	NM_007314.4	3,5	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:25207766	verified	
+ZC3HAV1_ABL2	ZC3HAV1	NM_020119.4	12	ABL2	NM_007314.4	3,5	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:25207766	verified	
+ETV6_ABL2	ETV6	NM_001987.5	5	ABL2	NM_007314.4	5	canonical_exon_exon		0	in_frame	both	2	no	no	MLN-eo/Ph-like ALL	PMID:27835862	verified	
+# --- PDGFRA & PDGFRB Fusions (MLN-eo & Ph-like ALL) ---
+FIP1L1_PDGFRA	FIP1L1	NM_030917.4	9,10,11,12,13	PDGFRA	NM_006206.6	12	exonic_breakpoint_zone	1..85	120	variable_cryptic	both	1	yes	no	MLN-eo/CEL	PMID:12660364;PMID:32341336	verified	
+BCR_PDGFRA	BCR	NM_004327.4	7,12	PDGFRA	NM_006206.6	12	exonic_breakpoint_zone	1..85	60	variable_cryptic	myeloid	2	no	no	MLN-eo	PMID:28209720	verified	
+ETV6_PDGFRA	ETV6	NM_001987.5	6	PDGFRA	NM_006206.6	12	exonic_breakpoint_zone	1..85	60	variable_cryptic	myeloid	2	no	no	MLN-eo	PMID:28209720	verified	
+KIF5B_PDGFRA	KIF5B	NM_004521.3	23	PDGFRA	NM_006206.6	12	exonic_breakpoint_zone	1..85	60	variable_cryptic	myeloid	2	no	no	MLN-eo	PMID:28209720	verified	
+STRN_PDGFRA	STRN	NM_003162.4	6	PDGFRA	NM_006206.6	12	exonic_breakpoint_zone	1..85	60	variable_cryptic	myeloid	2	no	no	MLN-eo	PMID:28209720	verified	
+CDK5RAP2_PDGFRA	CDK5RAP2	NM_018249.6	13	PDGFRA	NM_006206.6	12	exonic_breakpoint_zone	1..85	90	variable_cryptic	myeloid	2	no	no	MLN-eo	PMID:28209720	verified	
+PAG1_PDGFRA	PAG1	NM_018440.4	1	PDGFRA	NM_006206.6	10	canonical_exon_exon		0	utr_5prime	lymphoid	2	no	no	ALL (NARASIMHA)	PMID:32341336	verified	
+ETV6_PDGFRB	ETV6	NM_001987.5	4	PDGFRB	NM_002609.4	11,12	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	MLN-eo/CMML	PMID:8162670;PMID:32341336	verified	
+EBF1_PDGFRB	EBF1	NM_024007.5	14,15	PDGFRB	NM_002609.4	11	canonical_exon_exon		0	in_frame	lymphoid	1	yes	no	Ph-like ALL	PMID:25207766;PMID:32341336	verified	
+ATF7IP_PDGFRB	ATF7IP	NM_018179.5	13	PDGFRB	NM_002609.4	11	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:27835862	verified	
+SSBP2_PDGFRB	SSBP2	NM_012446.4	16	PDGFRB	NM_002609.4	11	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:25207766	verified	
+TNIP1_PDGFRB	TNIP1	NM_001252385.2	14	PDGFRB	NM_002609.4	11	canonical_exon_exon		0	in_frame	both	2	no	no	MLN-eo/Ph-like ALL	PMID:27835862	verified	
+ZEB2_PDGFRB	ZEB2	NM_014795.4	8	PDGFRB	NM_002609.4	11	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:27835862	verified	
+CCDC88C_PDGFRB	CCDC88C	NM_001080414.4	10,25	PDGFRB	NM_002609.4	11,12	canonical_exon_exon		0	in_frame	myeloid	2	no	no	MLN-eo	PMID:28209720	verified	
+PDE4DIP_PDGFRB	PDE4DIP	NM_001002811.2	21	PDGFRB	NM_002609.4	11	canonical_exon_exon		0	in_frame	myeloid	2	no	no	MLN-eo	PMID:28209720	verified	
+NIN_PDGFRB	NIN	NM_020921.5	28	PDGFRB	NM_002609.4	12	canonical_exon_exon		0	in_frame	myeloid	2	no	no	MLN-eo	PMID:28209720	verified	
+TPM3_PDGFRB	TPM3	NM_152263.4	7	PDGFRB	NM_002609.4	11	canonical_exon_exon		0	in_frame	myeloid	2	no	no	MLN-eo	PMID:28209720	verified	
+# --- KMT2A 5'-Recombinome (Meyer et al. 2023 Leukemia + NARASIMHA) ---
+KMT2A_AFF1	KMT2A	NM_001197104.2	8,9,10,11	AFF1	NM_001166693.2	4,5,6	canonical_exon_exon		0	in_frame	both	1	yes	no	B-ALL/MPAL/AML	PMID:37279087;PMID:32341336	verified	
+KMT2A_MLLT3	KMT2A	NM_001197104.2	8,9,10,11	MLLT3	NM_004529.4	6,7,8	canonical_exon_exon		0	in_frame	both	1	yes	no	AML/ALL	PMID:37279087;PMID:32341336	verified	
+KMT2A_MLLT1	KMT2A	NM_001197104.2	8,9,10,11	MLLT1	NM_005934.4	2,4,6,7	canonical_exon_exon		0	in_frame	both	1	yes	no	ALL/AML	PMID:37279087;PMID:32341336	verified	
+KMT2A_MLLT10	KMT2A	NM_001197104.2	8,9,10	MLLT10	NM_001195626.3	6,8,9,10,13	canonical_exon_exon		0	in_frame	both	1	yes	no	AML/ALL	PMID:37279087;PMID:32341336	verified	
+KMT2A_AFDN	KMT2A	NM_001197104.2	8,9,10	AFDN	NM_001040000.3	2,3	canonical_exon_exon		0	in_frame	both	1	yes	no	AML/T-ALL	PMID:37279087;PMID:32341336	verified	
+KMT2A_ELL	KMT2A	NM_001197104.2	8,9,10,11	ELL	NM_006532.4	2,3,6	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	AML	PMID:37279087;PMID:32341336	verified	
+KMT2A_EPS15	KMT2A	NM_001197104.2	8,9,10	EPS15	NM_001981.4	2	canonical_exon_exon		0	in_frame	both	1	no	no	ALL/AML	PMID:37279087;PMID:32341336	verified	
+KMT2A_MLLT6	KMT2A	NM_001197104.2	8,9,10	MLLT6	NM_005937.4	8,9,10	canonical_exon_exon		0	in_frame	myeloid	1	no	no	AML	PMID:37279087;PMID:32341336	verified	
+KMT2A_MLLT11	KMT2A	NM_001197104.2	8,9,10	MLLT11	NM_006818.4	2	canonical_exon_exon		0	in_frame	myeloid	1	no	no	AML	PMID:37279087;PMID:32341336	verified	
+KMT2A_SEPTIN6	KMT2A	NM_001197104.2	8,9,10	SEPTIN6	NM_145799.4	2,3	canonical_exon_exon		0	in_frame	myeloid	1	no	no	AML	PMID:37279087;PMID:32341336	verified	
+KMT2A_SEPTIN9	KMT2A	NM_001197104.2	8,9,10	SEPTIN9	NM_001113491.2	2,3	canonical_exon_exon		0	in_frame	myeloid	1	no	no	AML/MDS	PMID:37279087;PMID:32341336	verified	
+KMT2A_SEPTIN2	KMT2A	NM_001197104.2	8,9,10	SEPTIN2	NM_001008491.3	3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	t-AML/MDS	PMID:37279087	verified	
+KMT2A_SEPTIN5	KMT2A	NM_001197104.2	8,9	SEPTIN5	NM_002688.6	3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML	PMID:37279087	verified	
+KMT2A_SEPTIN11	KMT2A	NM_001197104.2	8,9	SEPTIN11	NM_018243.4	2,3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML	PMID:37279087	verified	
+KMT2A_CREBBP	KMT2A	NM_001197104.2	8,9,10	CREBBP	NM_004380.3	2,3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	t-AML/MDS	PMID:37279087	verified	
+KMT2A_EP300	KMT2A	NM_001197104.2	8,9	EP300	NM_001429.4	14,15	canonical_exon_exon		0	in_frame	myeloid	2	no	no	t-AML/MDS	PMID:37279087	verified	
+KMT2A_ABI1	KMT2A	NM_001197104.2	8,9	ABI1	NM_001178119.2	2,3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML	PMID:37279087	verified	
+KMT2A_ABI2	KMT2A	NM_001197104.2	8,9	ABI2	NM_001282925.2	3	canonical_exon_exon		0	in_frame	myeloid	3	no	no	AML	PMID:37279087	verified	
+KMT2A_MAML2	KMT2A	NM_001197104.2	8,9,11	MAML2	NM_032427.4	2	canonical_exon_exon		0	in_frame	both	2	no	no	t-AML/ALL	PMID:37279087	verified	
+KMT2A_TET1	KMT2A	NM_001197104.2	8,9	TET1	NM_030625.3	9	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML	PMID:37279087	verified	
+KMT2A_CBL	KMT2A	NM_001197104.2	8,9	CBL	NM_005188.4	9	canonical_exon_exon		0	in_frame	both	2	no	no	AML/ALL	PMID:37279087	verified	
+KMT2A_PICALM	KMT2A	NM_001197104.2	8,9	PICALM	NM_007166.4	13	canonical_exon_exon		0	in_frame	both	3	no	no	AML/ALL	PMID:37279087	verified	
+KMT2A_AFF3	KMT2A	NM_001197104.2	8,9	AFF3	NM_002285.3	6,7	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	B-ALL	PMID:37279087	verified	
+KMT2A_AFF4	KMT2A	NM_001197104.2	8,9	AFF4	NM_014423.4	4,5	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	B-ALL	PMID:37279087	verified	
+KMT2A_MTMR2	KMT2A	NM_001197104.2	8	MTMR2	NM_016156.6	3	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	T-ALL (NARASIMHA)	PMID:32341336	verified	
+KMT2A_USP2	KMT2A	NM_001197104.2	8,9	USP2	NM_004205.5	3	canonical_exon_exon		0	in_frame	both	2	no	no	ALL/AML (NARASIMHA)	PMID:32341336;PMID:37279087	verified	
+KMT2A_MLLT10_oof	KMT2A	NM_001197104.2	8	MLLT10	NM_001195626.3	7	canonical_exon_exon		0	out_of_frame	myeloid	3	no	no	AML (spliced/cryptic)	PMID:37279087	verified	
+# --- NUP98 Rearrangements (AML, AEL, AMKL, T-ALL) ---
+NUP98_NSD1	NUP98	NM_016320.5	12	NSD1	NM_022455.5	6	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	AML	PMID:32589707;PMID:32341336	verified	
+NUP98_KDM5A	NUP98	NM_016320.5	13	KDM5A	NM_001042603.3	27	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	AMKL/AML	PMID:32589707;PMID:32341336	verified	
+NUP98_HOXA9	NUP98	NM_016320.5	11,12	HOXA9	NM_152739.4	2	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	AML/MDS	PMID:32589707;PMID:32341336	verified	
+NUP98_HOXA10	NUP98	NM_016320.5	12	HOXA10	NM_018951.4	2	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML	PMID:32589707	verified	
+NUP98_HOXA11	NUP98	NM_016320.5	12	HOXA11	NM_005523.6	2	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML/JMML	PMID:32589707	verified	
+NUP98_HOXA13	NUP98	NM_016320.5	12	HOXA13	NM_000522.5	2	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML	PMID:32589707	verified	
+NUP98_HOXC11	NUP98	NM_016320.5	12	HOXC11	NM_014212.4	2	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML	PMID:32589707	verified	
+NUP98_HOXD13	NUP98	NM_016320.5	12,13	HOXD13	NM_000523.4	2	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML/t-MDS	PMID:32589707;PMID:32341336	verified	
+NUP98_DDX10	NUP98	NM_016320.5	12,14	DDX10	NM_004398.4	7	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML/MDS	PMID:32589707;PMID:32341336	verified	
+NUP98_TOP1	NUP98	NM_016320.5	13	TOP1	NM_003286.4	8	canonical_exon_exon		0	in_frame	myeloid	2	no	no	t-AML/MDS	PMID:32589707;PMID:32341336	verified	
+NUP98_PRRX1	NUP98	NM_016320.5	12	PRRX1	NM_022716.4	2	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML	PMID:32589707	verified	
+NUP98_PSIP1	NUP98	NM_016320.5	9,11	PSIP1	NM_033222.5	4,6	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML	PMID:32589707;PMID:32341336	verified	
+NUP98_RAP1GDS1	NUP98	NM_016320.5	12	RAP1GDS1	NM_001100426.2	2	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	T-ALL	PMID:32589707	verified	
+NUP98_RARG	NUP98	NM_016320.5	12	RARG	NM_000966.6	4	canonical_exon_exon		0	in_frame	myeloid	2	no	no	Variant APL	PMID:32589707	verified	
+NUP98_PHF23	NUP98	NM_016320.5	13	PHF23	NM_024297.3	4	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML	PMID:32589707	verified	
+NUP98_BPTF	NUP98	NM_016320.5	12	BPTF	NM_182641.4	25	canonical_exon_exon		0	in_frame	myeloid	3	no	no	AMKL	PMID:32589707	verified	
+NUP98_JADE2	NUP98	NM_016320.5	13	JADE2	NM_001289984.2	10	canonical_exon_exon		0	in_frame	myeloid	3	no	no	AML	PMID:32589707	verified_gene_pair_check_exon_on_build	
+# --- Core CBF, APL & WHO/ICC Defining Myeloid Fusions ---
+RUNX1_RUNX1T1	RUNX1	NM_001754.5	6	RUNX1T1	NM_004349.4	2	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	CBF-AML	PMID:35732831;PMID:32341336	verified	
+RUNX1_CBFA2T3	RUNX1	NM_001754.5	6	CBFA2T3	NM_005187.6	4	canonical_exon_exon		0	in_frame	myeloid	1	no	no	t-AML/AML	PMID:35732831	verified	
+RUNX1_MECOM	RUNX1	NM_001754.5	6	MECOM	NM_004991.4	2,3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML/MDS	PMID:35732831	verified	
+RUNX1_PRDM16	RUNX1	NM_001754.5	6	PRDM16	NM_022114.4	2,4	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML/MDS	PMID:35732831	verified	
+CBFB_MYH11	CBFB	NM_022845.3	4,5	MYH11	NM_002474.3	28,29,33	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	CBF-AML	PMID:35732831;PMID:32341336	verified	
+PML_RARA_bcr1_3	PML	NM_033238.3	3,6	RARA	NM_000964.4	3	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	APL	PMID:35732831;PMID:32341336	verified	
+PML_RARA_bcr2	PML	NM_033238.3	5	RARA	NM_000964.4	3	canonical_exon_exon		0	variable_cryptic	myeloid	1	yes	no	APL (bcr2)	PMID:35732831	verified	
+ZBTB16_RARA	ZBTB16	NM_006006.6	3,4	RARA	NM_000964.4	3	canonical_exon_exon		0	in_frame	myeloid	1	no	no	Variant APL	PMID:35732831	verified	
+NPM1_RARA	NPM1	NM_002520.7	4	RARA	NM_000964.4	3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	Variant APL	PMID:35732831	verified	
+STAT5B_RARA	STAT5B	NM_012448.4	15	RARA	NM_000964.4	3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	Variant APL	PMID:35732831	verified	
+NUMA1_RARA	NUMA1	NM_006185.4	20	RARA	NM_000964.4	3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	Variant APL	PMID:35732831	verified	
+FIP1L1_RARA	FIP1L1	NM_030917.4	13,15	RARA	NM_000964.4	3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	Variant APL	PMID:35732831	verified	
+BCOR_RARA	BCOR	NM_001123385.2	12	RARA	NM_000964.4	3	canonical_exon_exon		0	in_frame	myeloid	2	no	no	Variant APL	PMID:35732831	verified	
+CPSF6_RARG	CPSF6	NM_007007.4	4,5	RARG	NM_000966.6	4	canonical_exon_exon		0	in_frame	myeloid	2	no	no	Variant APL	PMID:35732831	verified	
+PML_RARG	PML	NM_033238.3	3	RARG	NM_000966.6	4	canonical_exon_exon		0	in_frame	myeloid	2	no	no	Variant APL	PMID:35732831	verified	
+DEK_NUP214	DEK	NM_003472.4	9	NUP214	NM_005085.4	18	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	AML	PMID:35732831;PMID:32341336	verified	
+SET_NUP214	SET	NM_003011.4	7	NUP214	NM_005085.4	18	canonical_exon_exon		0	in_frame	both	1	no	no	T-ALL/AML	PMID:32341336	verified	
+SQSTM1_NUP214	SQSTM1	NM_003900.5	5	NUP214	NM_005085.4	20	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	T-ALL	PMID:25207766	verified	
+RBM15_MRTFA	RBM15	NM_022768.5	1	MRTFA	NM_020831.6	4,5	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	AMKL	PMID:35732831;PMID:32341336	verified	
+CBFA2T3_GLIS2	CBFA2T3	NM_005187.6	10,11	GLIS2	NM_032575.3	2,3	canonical_exon_exon		0	in_frame	myeloid	1	yes	no	Pediatric AMKL/AML	PMID:35732831;PMID:32341336	verified	
+NFIA_CBFA2T3	NFIA	NM_001134673.4	6	CBFA2T3	NM_005187.6	2	canonical_exon_exon		0	in_frame	myeloid	2	no	no	Pediatric AEL	PMID:35732831	verified	
+KAT6A_CREBBP	KAT6A	NM_006766.5	16	CREBBP	NM_004380.3	2	canonical_exon_exon		0	in_frame	myeloid	1	no	no	AML	PMID:35732831;PMID:32341336	verified	
+FUS_ERG	FUS	NM_004960.4	7	ERG	NM_182918.4	8,9	canonical_exon_exon		0	in_frame	myeloid	1	no	no	AML	PMID:35732831	verified	
+NPM1_MLF1	NPM1	NM_002520.7	4	MLF1	NM_001369783.1	2	canonical_exon_exon		0	in_frame	myeloid	1	no	no	AML/MDS	PMID:35732831	verified	
+ETV6_MECOM	ETV6	NM_001987.5	1,2	MECOM	NM_004991.4	2,3	canonical_exon_exon		0	utr_5prime	myeloid	2	no	no	AML (NARASIMHA)	PMID:32341336	verified	
+MNX1_ETV6	MNX1	NM_005515.4	1	ETV6	NM_001987.5	3	canonical_exon_exon		0	in_frame	myeloid	1	no	no	Infant AML	PMID:35732831	verified	
+PICALM_MLLT10	PICALM	NM_007166.4	19	MLLT10	NM_001195626.3	4,6,9,10	canonical_exon_exon		0	in_frame	both	1	yes	no	T-ALL/AML/MPAL	PMID:32341336	verified	
+DDX3X_MLLT10	DDX3X	NM_001356.5	3	MLLT10	NM_001195626.3	6,9	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	T-ALL	PMID:25207766	verified	
+MYB_GATA1	MYB	NM_001130173.2	8	GATA1	NM_002049.4	5	canonical_exon_exon		0	in_frame	myeloid	2	no	no	Acute basophilic leukemia	PMID:35732831	verified	
+# --- B-ALL, Ph-like ALL & T-ALL Defining Chimeric Fusions (WHO/ICC + NARASIMHA + RNA_Seq_panel_v2) ---
+ETV6_RUNX1	ETV6	NM_001987.5	5	RUNX1	NM_001754.5	3,4	canonical_exon_exon		0	in_frame	lymphoid	1	yes	no	B-ALL	PMID:35732831;PMID:32341336	verified	
+TCF3_PBX1	TCF3	NM_003200.5	16	PBX1	NM_002585.4	3	canonical_exon_exon		0	in_frame	lymphoid	1	yes	no	B-ALL	PMID:35732831;PMID:32341336	verified	
+TCF3_HLF	TCF3	NM_003200.5	16	HLF	NM_002126.5	4	canonical_exon_exon		0	in_frame	lymphoid	1	yes	no	High-risk B-ALL	PMID:35732831;PMID:32341336	verified	
+TCF3_ZNF384	TCF3	NM_003200.5	13,16	ZNF384	NM_001385745.1	3,7	canonical_exon_exon		0	in_frame	both	1	no	no	B-ALL/MPAL	PMID:30643249	verified	
+TCF3_ONECUT3	TCF3	NM_003200.5	16	ONECUT3	NM_001080488.3	2	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	B-ALL (NARASIMHA)	PMID:32341336	verified	
+P2RY8_CRLF2	P2RY8	NM_178129.5	1	CRLF2	NM_022148.4	1	canonical_exon_exon		0	utr_5prime	lymphoid	1	yes	no	Ph-like ALL / DS-ALL	PMID:19837980;PMID:32341336	verified	
+PAX5_ETV6	PAX5	NM_016734.3	4	ETV6	NM_001987.5	3	canonical_exon_exon		0	in_frame	lymphoid	1	yes	no	B-ALL (PAX5alt)	PMID:30643249;PMID:32341336	verified	
+PAX5_JAK2	PAX5	NM_016734.3	5	JAK2	NM_004972.4	19	canonical_exon_exon		0	in_frame	lymphoid	1	no	no	Ph-like ALL	PMID:25207766;PMID:32341336	verified	
+PAX5_AUTS2	PAX5	NM_016734.3	6	AUTS2	NM_015570.4	4,6	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	B-ALL (PAX5alt)	PMID:30643249	verified	
+PAX5_PML	PAX5	NM_016734.3	6	PML	NM_033238.3	2	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	B-ALL (PAX5alt)	PMID:30643249	verified	
+PAX5_FOXP1	PAX5	NM_016734.3	6	FOXP1	NM_032682.6	12	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	B-ALL (PAX5alt)	PMID:30643249	verified	
+PAX5_CBFA2T3	PAX5	NM_016734.3	5	CBFA2T3	NM_005187.6	2,4	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	B-ALL (PAX5alt)	PMID:30643249	verified	
+PAX5_ZNF521	PAX5	NM_016734.3	5,7	ZNF521	NM_015461.3	4	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	B-ALL (PAX5alt)	PMID:30643249	verified	
+BCR_JAK2	BCR	NM_004327.4	1	JAK2	NM_004972.4	15,17,19	canonical_exon_exon		0	in_frame	both	1	no	no	MLN-eo/Ph-like ALL	PMID:25207766;PMID:32341336	verified	
+PCM1_JAK2	PCM1	NM_006197.4	23,36	JAK2	NM_004972.4	9,11,17	canonical_exon_exon		0	in_frame	both	1	no	no	MLN-eo/Ph-like ALL	PMID:35732831;PMID:32341336	verified	
+ETV6_JAK2	ETV6	NM_001987.5	4,5	JAK2	NM_004972.4	12,17,19	canonical_exon_exon		0	in_frame	both	1	no	no	MLN-eo/Ph-like ALL	PMID:25207766	verified	
+ATF7IP_JAK2	ATF7IP	NM_018179.5	13	JAK2	NM_004972.4	17,19	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:25207766	verified	
+SSBP2_JAK2	SSBP2	NM_012446.4	11,14	JAK2	NM_004972.4	17,19	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:25207766	verified	
+BCR_FGFR1	BCR	NM_004327.4	4	FGFR1	NM_023110.3	9	canonical_exon_exon		0	in_frame	both	1	no	no	MLN-eo/MPAL	PMID:35732831;PMID:32341336	verified	
+ZMYM2_FGFR1	ZMYM2	NM_003453.4	17	FGFR1	NM_023110.3	9	canonical_exon_exon		0	in_frame	both	1	no	no	MLN-eo/T-LBL	PMID:35732831;PMID:32341336	verified	
+CNTRL_FGFR1	CNTRL	NM_007018.5	40	FGFR1	NM_023110.3	9	canonical_exon_exon		0	in_frame	both	2	no	no	MLN-eo	PMID:28209720	verified	
+ETV6_FLT3	ETV6	NM_001987.5	4,5	FLT3	NM_004119.3	14	canonical_exon_exon		0	in_frame	myeloid	2	no	no	MLN-eo	PMID:35732831	verified	
+ZMYM2_FLT3	ZMYM2	NM_003453.4	17	FLT3	NM_004119.3	14	canonical_exon_exon		0	in_frame	myeloid	2	no	no	MLN-eo	PMID:35732831	verified	
+SSBP2_CSF1R	SSBP2	NM_012446.4	16	CSF1R	NM_001288705.3	12	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like ALL	PMID:25207766	verified	
+MEF2D_CSF1R	MEF2D	NM_005920.4	7	CSF1R	NM_001288705.3	12	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	Ph-like/MEF2D ALL	PMID:30643249	verified	
+MEF2D_BCL9	MEF2D	NM_005920.4	5,6	BCL9	NM_004326.4	9,10	canonical_exon_exon		0	in_frame	lymphoid	1	yes	no	MEF2D-r B-ALL	PMID:30643249;PMID:32341336	verified	
+MEF2D_HNRNPUL1	MEF2D	NM_005920.4	6,7	HNRNPUL1	NM_007040.6	12	canonical_exon_exon		0	in_frame	lymphoid	1	no	no	MEF2D-r B-ALL	PMID:30643249;PMID:32341336	verified	
+MEF2D_DAZAP1	MEF2D	NM_005920.4	6	DAZAP1	NM_018959.4	7	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	MEF2D-r B-ALL	PMID:30643249	verified	
+EP300_ZNF384	EP300	NM_001429.4	6	ZNF384	NM_001385745.1	3	canonical_exon_exon		0	in_frame	both	1	yes	no	ZNF384-r B-ALL/MPAL	PMID:30643249;PMID:32341336	verified	
+CREBBP_ZNF384	CREBBP	NM_004380.3	4,5,6	ZNF384	NM_001385745.1	3	canonical_exon_exon		0	in_frame	both	1	no	no	ZNF384-r B-ALL/MPAL	PMID:30643249	verified	
+TAF15_ZNF384	TAF15	NM_139215.3	6	ZNF384	NM_001385745.1	3	canonical_exon_exon		0	in_frame	both	1	no	no	ZNF384-r B-ALL/MPAL	PMID:30643249;PMID:32341336	verified	
+EWSR1_ZNF384	EWSR1	NM_005243.4	7	ZNF384	NM_001385745.1	3	canonical_exon_exon		0	in_frame	both	2	no	no	ZNF384-r B-ALL/MPAL	PMID:30643249	verified	
+ARID1B_ZNF384	ARID1B	NM_001374828.1	1	ZNF384	NM_001385745.1	3	canonical_exon_exon		0	in_frame	both	2	no	no	ZNF384-r B-ALL/MPAL	PMID:30643249	verified	
+ACIN1_NUTM1	ACIN1	NM_014977.4	4	NUTM1	NM_001284292.2	2,3	canonical_exon_exon		0	in_frame	lymphoid	1	no	no	NUTM1-r Infant B-ALL	PMID:34166504	verified	
+BRD9_NUTM1	BRD9	NM_023924.5	14	NUTM1	NM_001284292.2	2,3	canonical_exon_exon		0	in_frame	lymphoid	1	no	no	NUTM1-r B-ALL	PMID:34166504	verified	
+CUX1_NUTM1	CUX1	NM_001202543.2	15	NUTM1	NM_001284292.2	2,3	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	NUTM1-r B-ALL	PMID:34166504	verified	
+IKZF1_NUTM1	IKZF1	NM_006060.6	5	NUTM1	NM_001284292.2	2,3	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	NUTM1-r B-ALL	PMID:34166504	verified	
+ZNF618_NUTM1	ZNF618	NM_133374.4	10	NUTM1	NM_001284292.2	2,3	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	NUTM1-r B-ALL	PMID:34166504	verified	
+STIL_TAL1	STIL	NM_001048166.2	1	TAL1	NM_001290403.2	2,3	canonical_exon_exon		0	utr_5prime	lymphoid	1	yes	no	T-ALL	PMID:32341336	verified	
+ETV6_DNM2	ETV6	NM_001987.5	2	DNM2	NM_001005360.3	13	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	ETP T-ALL (NARASIMHA)	PMID:32341336	verified	
+NPM1_ALK	NPM1	NM_002520.7	4	ALK	NM_004304.5	20	canonical_exon_exon		0	in_frame	both	1	no	no	ALCL/MLN	PMID:35732831	verified	
+RANBP2_ALK	RANBP2	NM_006267.5	18	ALK	NM_004304.5	20	canonical_exon_exon		0	in_frame	myeloid	2	no	no	AML/MPN (NARASIMHA)	PMID:32341336	verified	
+ETV6_NTRK3	ETV6	NM_001987.5	4,5	NTRK3	NM_001012338.3	14,15	canonical_exon_exon		0	in_frame	both	1	no	no	AML/ALL/MPN	PMID:35732831	verified	
+STMN1_SPI1	STMN1	NM_005563.4	2	SPI1	NM_003120.3	2	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	High-risk Pediatric T-ALL	PMID:28671688	verified	
+TCF4_SPI1	TCF4	NM_001083962.2	4	SPI1	NM_003120.3	2	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	High-risk Pediatric T-ALL	PMID:28671688	verified	
+ZEB2_BCL11B	ZEB2	NM_014795.4	2	BCL11B	NM_138576.4	2	canonical_exon_exon		0	in_frame	both	1	no	no	ETP-ALL/MPAL	PMID:35732831	verified	
+UBTF_ATXN7L3	UBTF	NM_014233.4	17	ATXN7L3	NM_001382309.1	2	canonical_exon_exon		0	in_frame	lymphoid	2	no	no	CDX2/UBTF B-ALL	PMID:35245937	verified	

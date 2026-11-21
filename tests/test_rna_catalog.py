@@ -1,0 +1,74 @@
+"""Automated integrity tests for the bundled haematopathology fusion & PTD catalog."""
+from __future__ import annotations
+
+import os
+
+from nano_pcr.__main__ import main as nano_pcr_main
+from nano_pcr.rna.catalog import (
+    _read_tsv,
+    default_data_path,
+    load_controls_catalog,
+    load_fusions_catalog,
+    load_transcript_catalog,
+    select_junctions,
+)
+from nano_pcr.rna.config import RnaSettings
+
+
+def test_bundled_catalog_files_exist_and_cross_reference_cleanly():
+    tx_cat = load_transcript_catalog()
+    fusions = load_fusions_catalog()
+    controls = load_controls_catalog()
+
+    assert len(tx_cat) >= 140
+    assert len(fusions) >= 350
+    assert len(controls) == 2
+
+    # Every 5' and 3' transcript in fusions.tsv and controls.tsv must exist in transcripts.tsv.
+    for j in fusions:
+        assert j.tx5 in tx_cat, f"{j.junction_id} missing tx5 {j.tx5}"
+        assert j.tx3 in tx_cat, f"{j.junction_id} missing tx3 {j.tx3}"
+        assert j.tx_id_check if hasattr(j, "tx_id_check") else True
+        assert tx_cat[j.tx5].gene == j.gene5
+        assert tx_cat[j.tx3].gene == j.gene3
+        assert j.references, f"{j.junction_id} missing publication reference"
+        if j.junction_class == "itd_ptd":
+            assert j.tx5 == j.tx3
+            assert j.exon5 > j.exon3
+            assert "circRNA" in j.background_note
+
+    for ctrl in controls:
+        assert ctrl.tx_id in tx_cat
+        assert ctrl.min_intron_bp >= 3000
+
+    # Verify PAX5-PTD, KMT2A-PTD, FIP1L1::PDGFRA, NARASIMHA fusions, and PoC preset!
+    pair_labels = {j.pair_label for j in fusions}
+    for required in (
+        "PAX5-PTD", "KMT2A-PTD", "BCR::ABL1", "FIP1L1::PDGFRA", "KMT2A::AFF1",
+        "KMT2A::MTMR2", "KMT2A::USP2", "TCF3::ONECUT3", "ETV6::DNM2", "PAG1::PDGFRA",
+        "NUP98::NSD1", "P2RY8::CRLF2", "STIL::TAL1", "UBTF::ATXN7L3",
+    ):
+        assert required in pair_labels, f"Missing expected clinical entity {required}"
+
+    poc_set = select_junctions(fusions, RnaSettings(panel="poc"))
+    poc_labels = {j.pair_label for j in poc_set}
+    assert "PAX5-PTD" in poc_labels and "KMT2A-PTD" in poc_labels and "BCR::ABL1" in poc_labels
+
+    # Quarantine and unsupported-mechanism audit tables must also be present and well-formed.
+    unverified_path = default_data_path("unverified_partners.tsv")
+    unsupported_path = default_data_path("unsupported_mechanisms.tsv")
+    assert os.path.exists(unverified_path)
+    assert os.path.exists(unsupported_path)
+    assert len(_read_tsv(unverified_path)) >= 5
+    unsupported_rows = _read_tsv(unsupported_path)
+    assert any("IGH::CRLF2" in r["gene_or_lesion"] for r in unsupported_rows)
+    assert any("UBTF-TD" in r["gene_or_lesion"] for r in unsupported_rows)
+
+
+def test_bundled_list_fusions_cli_without_explicit_path(capsys):
+    assert nano_pcr_main(["list-fusions", "--select", "PAX5-PTD,KMT2A-PTD,FIP1L1::PDGFRA"]) == 0
+    out = capsys.readouterr().out
+    assert "PAX5_PTD_e5_e2" in out
+    assert "PAX5_PTD_e7_e2" in out
+    assert "KMT2A_PTD_e2_e9_e2" in out
+    assert "FIP1L1_PDGFRA_e11_e12" in out

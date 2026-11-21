@@ -1,0 +1,14 @@
+# Audit table of genes/rearrangements present in capture assays (e.g. RNA_Seq_panel_v2.xlsx) that do NOT
+# produce a consistent two-gene spliced chimeric junction or multi-exon PTD, and therefore cannot be ruled
+# out by targeted two-primer cDNA junction PCR alone.
+gene_or_lesion	mechanism	disease	recommended_assay_modality	clinical_note
+IGH::CRLF2	enhancer_hijacking_vdj	Ph-like ALL / DS-ALL	FISH / flow TSLPR / RNA capture	Juxtaposes IGH enhancer upstream of CRLF2 without a constant spliced IGH::CRLF2 exon-exon junction (note: chimeric P2RY8::CRLF2 IS covered in fusions.tsv)
+IGH::DUX4	enhancer_hijacking_vdj	B-ALL (DUX4-r)	RNA-seq expression / capture	Inserts DUX4 D4Z4 repeats into IGH or ERG locus driving DUX4 overexpression and ERGalt without a fixed two-primer junction
+GATA2::MECOM_inv3	enhancer_hijacking	AML inv(3)(q21q26.2)	FISH / cytogenetics / WGS	Repositions GATA2 distal enhancer to activate EVI1/MECOM without a chimeric GATA2::MECOM transcript (chimeric ETV6::MECOM and RUNX1::MECOM ARE covered)
+IGH::BCL2_BCL6_MYC	enhancer_hijacking_vdj	B-LPDs / Burkitt / DLBCL	FISH / DNA capture	Breakpoints scatter across IGH VDJ/switch regions driving intact proto-oncogene expression
+TCR_TLX1_TLX3_NKX2-1_NKX2-5	enhancer_hijacking_vdj	T-ALL	FISH / RNA expression	TRA/TRD/TRB enhancer juxtaposition activates intact homeobox transcription factor
+TCR_LMO1_LMO2_LYL1_TAL2	enhancer_hijacking_vdj	T-ALL	FISH / RNA expression	TCR enhancer activation without consistent chimeric mRNA (note: chimeric STIL::TAL1 IS covered in fusions.tsv)
+IGH::CEBPA_CEBPB_CEBPD_CEBPE	enhancer_hijacking_vdj	B-ALL	FISH / RNA capture	IGH enhancer-driven overexpression of intronless CEBP family genes
+PAN3_FLT3_del13q12	enhancer_hijacking	B-ALL / AML	DNA CNV / WGS	Microdeletion upstream of FLT3 hijacks PAN3 enhancer to overexpress wild-type FLT3
+FLT3-ITD	single_exon_internal_duplication	AML	nano-pcr --mode dna (FLT3 exon 14-15)	In-frame insertion inside exon 14/intron 14; best amplified directly in the genomic DNA pool (or flanking exon 13-15 amplicon)
+UBTF-TD	single_exon_internal_duplication	AML / MDS	nano-pcr --mode dna (UBTF exon 13)	In-frame tandem insertion/duplication inside exon 13 (45-200 bp); best covered by a flanking genomic DNA amplicon in the unified DNA+RNA run
