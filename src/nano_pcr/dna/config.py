@@ -69,6 +69,7 @@ class Settings:
     # [variants]
     max_variant_frequency: float = 0.01
     three_prime_window: int = 8
+    pass_variants_only: bool = True
     # [specificity]
     bwa_index: str = ""
     seed_length: int = 12
@@ -202,7 +203,7 @@ SECTIONS = {
                "max_pair_tm_difference", "candidates_per_side", "min_candidates_per_side", "avoid_lowercase",
                "tail_forward", "tail_reverse"],
     "conditions": ["monovalent_mm", "divalent_mm", "dntp_mm", "primer_nm"],
-    "variants": ["max_variant_frequency", "three_prime_window"],
+    "variants": ["max_variant_frequency", "three_prime_window", "pass_variants_only"],
     "specificity": ["bwa_index", "seed_length", "max_seed_mismatches", "max_mismatches", "max_hits",
                     "max_offtarget_load", "offtarget_penalty", "max_product_size", "threads"],
     "pools": ["pools"],

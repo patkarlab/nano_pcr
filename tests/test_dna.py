@@ -148,6 +148,29 @@ def check_design(result, synthetic, settings):
     if settings.remove_redundant:
         groups = [unit.group for unit in optimiser.units]
         assert unneeded_inserts(result.targets, inserts, settings.primer_margin, groups=groups) == []
+    if not result.failed:
+        for target in result.targets:
+            assert depth_of(result, target) >= target.fold, target.name
+        import subprocess
+        import sys
+        import tempfile
+
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        verifier = os.path.join(repo_root, "tools", "verify_dna_design.py")
+        with tempfile.TemporaryDirectory() as verify_dir:
+            saved_dir, saved_prefix = settings.output_directory, settings.prefix
+            try:
+                settings.output_directory = verify_dir
+                settings.prefix = "verify_check"
+                write_outputs(result)
+            finally:
+                settings.output_directory, settings.prefix = saved_dir, saved_prefix
+            check_run = subprocess.run(
+                [sys.executable, verifier, os.path.join(verify_dir, "verify_check"), settings.targets, genome.path],
+                capture_output=True,
+                text=True,
+            )
+            assert check_run.returncode == 0, check_run.stdout + check_run.stderr
 
 
 def test_end_to_end_without_genome_search(synthetic, tmp_path):
@@ -464,12 +487,12 @@ def test_both_forms_of_the_dimer_score_design_a_panel(synthetic, tmp_path, form)
 
 
 def depth_of(result, target):
-    """Smallest number of inserts that cover any base of a target."""
+    """Smallest number of inserts of the target's group that cover any base of a target."""
     optimiser = result.optimiser
     inserts = []
     for position, unit in enumerate(optimiser.units):
         pair = result.pairs[unit.index][optimiser.choice[position]]
-        if unit.chrom == target.chrom:
+        if unit.chrom == target.chrom and unit.group == target.group:
             inserts.append((result.candidates[pair.forward].end + 1, result.candidates[pair.reverse].start - 1))
     return min(sum(1 for start, end in inserts if start <= base <= end) for base in range(target.start, target.end + 1))
 

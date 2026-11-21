@@ -1,6 +1,6 @@
 browser position chr21:5010000-7865746
-track name="GRC exclusions" description="regions in the GRCh38.p13 assembly declared by the GRC to represent contamination or a false duplication"
-#regions in the GRCh38 assembly declared by the GRC to represent contamination or a false duplication
+track name="GRC exclusions" description="regions in the GRCh38.p13 assembly declared by the GRC to represent contamination or a false duplication, plus chrY PAR1/PAR2 copies of chrX"
+#regions in the GRCh38 assembly declared by the GRC to represent contamination or a false duplication, plus chrY pseudoautosomal regions (identical to chrX PAR1/PAR2)
 #sequence	sequenceStart	sequenceEnd	exclusion
 chr10_KI270825v1_alt	0	188315	contamination
 chrUn_KI270752v1	0	27745	contamination
@@ -16,3 +16,5 @@ chr13	86252979	86269524	false_duplication
 chr13	111753855	111793441	false_duplication
 chr16	34339329	34521510	false_duplication
 chr22_KI270734v1_random	0	165050	false_duplication
+chrY	10000	2781479	par1_duplicate_of_chrX
+chrY	56887902	57217415	par2_duplicate_of_chrX

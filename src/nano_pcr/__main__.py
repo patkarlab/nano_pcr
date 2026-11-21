@@ -22,7 +22,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.run(args)
-    except (ValueError, FileNotFoundError, RuntimeError, KeyError) as error:
+    except (ValueError, FileNotFoundError, OSError, RuntimeError, KeyError) as error:
         print(f"\nERROR: {error}", file=sys.stderr)
         return 1
 

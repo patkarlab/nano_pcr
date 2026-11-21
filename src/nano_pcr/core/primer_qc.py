@@ -4,8 +4,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, List, Optional
 
-from .oligo import shared_segments
-from .seq import gc_fraction, longest_dinucleotide_repeat, longest_homopolymer, lowercase_fraction
+from .oligo import examined, shared_segments
+from .seq import (
+    gc_fraction,
+    has_g_quadruplex,
+    longest_dinucleotide_repeat,
+    longest_homopolymer,
+    lowercase_fraction,
+)
 from .thermo import Thermo
 
 NUMBER_OF_TIERS = 3
@@ -103,6 +109,13 @@ class PrimerEvaluator:
             return None
         if sum(1 for base in seq[-5:] if base in "GC") > limits.end_gc:
             return None
+        notes: List[str] = []
+        g4_penalty = 0.0
+        if has_g_quadruplex(seq):
+            if tier == 0:
+                return None
+            g4_penalty = 15.0
+            notes.append("G-quadruplex motif in primer")
         window = settings.three_prime_window
         # Soft-masked repeats: the 3' part of the primer is at the end of `raw` (already in primer orientation).
         lower = lowercase_fraction(raw)
@@ -115,17 +128,28 @@ class PrimerEvaluator:
         worst = 0.0
         variant_penalty = 0.0
         three_prime_lo, three_prime_hi = (end - window + 1, end) if side == "F" else (start, start + window - 1)
+        terminal_lo, terminal_hi = (end - 1, end) if side == "F" else (start, start + 1)
+        terminal_variant = False
         for var_start, var_end, frequency in unit_variants:
             if var_end < start or var_start > end:
                 continue
             in_window = not (var_end < three_prime_lo or var_start > three_prime_hi)
+            in_terminal = not (var_end < terminal_lo or var_start > terminal_hi)
             if limits.variants == "none":
                 return None
             if limits.variants == "outside_window" and (in_window or frequency >= 5 * settings.max_variant_frequency):
                 return None
             worst = max(worst, frequency)
             variant_penalty += 50.0 * frequency * (3.0 if in_window else 1.0)
+            if in_terminal:
+                terminal_variant = True
+                variant_penalty += 25.0
+        if terminal_variant:
+            notes.append("variant at 3' end of primer")
+        examined_seq = examined(side, seq, settings)
         hairpin = self.thermo.hairpin_tm(seq)
+        if examined_seq != seq:
+            hairpin = max(hairpin, self.thermo.hairpin_tm(examined_seq))
         if hairpin > limits.hairpin_tm:
             return None
         self_dimer = self.thermo.self_dimer_tm(seq)
@@ -133,15 +157,15 @@ class PrimerEvaluator:
             return None
         tail_dg = 0.0
         if self.shared:
-            tail_dg = min(self.thermo.end_stability_once(seq, segment) for segment in self.shared)
+            tail_dg = min(self.thermo.end_stability_once(examined_seq, segment) for segment in self.shared)
             if tail_dg <= self.tail_limits[tier]:
                 return None
         penalty = (abs(tm - settings.tm_opt)
                    + 20.0 * max(0.0, 0.40 - gc, gc - 0.60)
                    + 0.05 * max(0.0, hairpin - 35.0) + 0.05 * max(0.0, self_dimer - 35.0)
                    + 3.0 * max(0.0, -4.5 - tail_dg)
-                   + 10.0 * tier + variant_penalty + 2.0 * lower)
+                   + 10.0 * tier + variant_penalty + g4_penalty + 2.0 * lower)
         candidate = Candidate(self.next_id, unit_index, side, seq, chrom, start, end, tm, gc, hairpin,
-                              self_dimer, tier, penalty, worst, lower, tail_dg=tail_dg)
+                              self_dimer, tier, penalty, worst, lower, tail_dg=tail_dg, notes=notes)
         self.next_id += 1
         return candidate

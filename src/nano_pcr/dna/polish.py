@@ -125,12 +125,14 @@ def _replace(optimiser: Optimiser, thermo: Thermo, threshold: float, position: i
     key = optimiser.pool_key(position)
     others = [member for member in pool_members(optimiser)[key] if member.cid not in (current.forward, current.reverse)]
     start_cost = optimiser.cost()
+    start_shared = optimiser.shared
     ranked = []
     for index, pair in enumerate(options):
         if index == start_index or offender in (pair.forward, pair.reverse):
             continue
         optimiser.set_pair(position, index)
-        ranked.append((optimiser.cost() - start_cost, index))
+        if optimiser.shared <= start_shared:
+            ranked.append((optimiser.cost() - start_cost, index))
     optimiser.set_pair(position, start_index)
     ranked.sort()
     clean: Dict[int, bool] = {}

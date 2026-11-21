@@ -11,7 +11,7 @@ that every base lies in that many different amplicons.
 
 Neighbouring units whose amplicons could overlap form a chain and take turns in the pools.
 Zones are limited so that two amplicons in the same pool can never overlap. The number of
-pools is the smallest that leaves every amplicon room for its primers.
+pools is raised until overlapping amplicons in every chain have room for their primers.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import math
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Dict, List, Tuple
+from typing import Dict, List, Set, Tuple
 
 from .config import MAX_TILING, Settings
 from .genome import Genome
@@ -141,8 +141,12 @@ def read_targets(path: str, genome: Genome, settings: Settings) -> List[Target]:
     return targets
 
 
-def build_regions(targets: List[Target], genome: Genome, settings: Settings,
-                  extra_joins: Dict[Tuple[str, str], set] | None = None) -> Dict[Tuple[str, str], List[Region]]:
+def build_regions(
+    targets: List[Target],
+    genome: Genome,
+    settings: Settings,
+    extra_joins: Dict[Tuple[str, str], Set[Tuple[int, int]]] | None = None,
+) -> Dict[Tuple[str, str], List[Region]]:
     """Merge targets that overlap, lie closer together than the join distance, or fit into one amplicon."""
     by_key: Dict[Tuple[str, str], List[Target]] = defaultdict(list)
     for target in targets:
@@ -176,11 +180,12 @@ def build_regions(targets: List[Target], genome: Genome, settings: Settings,
                     continue
             merged.append(Region(chrom, start, end, group, [target.name], target.fold, [(start, end)]))
         # Joins requested by the planner because a region could not be designed on its own.
+        # Keyed by coordinate boundary (left_region.end, right_region.start) so sequential merges never drift.
         forced = (extra_joins or {}).get(key, set())
         if forced:
             joined: List[Region] = []
-            for rank, region in enumerate(merged):
-                if joined and (rank - 1) in forced:
+            for region in merged:
+                if joined and (joined[-1].end, region.start) in forced:
                     joined[-1].end = max(joined[-1].end, region.end)
                     joined[-1].names.extend(region.names)
                     joined[-1].fold = max(joined[-1].fold, region.fold)
@@ -222,7 +227,7 @@ def _tile_cores(start: int, end: int, count: int, settings: Settings) -> List[Tu
 
 
 def _dense_cores(start: int, end: int, fold: int, settings: Settings,
-                 phase: int = 0) -> Tuple[List[Tuple[int, int]], int]:
+                 phase: int = 0, chrom_length: int | None = None) -> Tuple[List[Tuple[int, int]], int]:
     """Cores for increased tiling: equal cores, each shifted by one step, so that every base of the
     interval lies in `fold` of them. Returns the cores and the step.
 
@@ -249,7 +254,41 @@ def _dense_cores(start: int, end: int, fold: int, settings: Settings,
         count += 1
         offset += (phase * step) // PHASES
     first = start - offset - (fold - 1) * step
+    if chrom_length is not None:
+        # When centring pushes a core off either end of the chromosome, shift the row within the
+        # range that still covers [start, end] at full `fold` depth so primers keep room inside [1, chrom_length].
+        dense_room = max(100, int(round(0.06 * settings.amplicon_size)))
+        natural = settings.amplicon_max - settings.length_min - core
+        min_room = max(settings.length_max + 15, min(dense_room, natural, step))
+        cov_lo = end - count * step + 1
+        cov_hi = start - (fold - 1) * step
+        room_lo = min_room + 1
+        room_hi = chrom_length - ((count - 1) * step + core - 1) - min_room
+        if first < room_lo and cov_hi >= cov_lo:
+            first = min(cov_hi, max(first, room_lo))
+        elif first > room_hi and cov_hi >= cov_lo:
+            first = max(cov_lo, min(first, room_hi))
     return [(first + i * step, first + i * step + core - 1) for i in range(count)], step
+
+
+def _filter_ordinary_tiles(raw_cores: List[Tuple[int, int]], region: Region,
+                           margin: int, chrom_length: int) -> List[Tuple[int, int]]:
+    """Keep only tile cores that hold at least one target base while preserving margin around each target part."""
+    kept = [[s, e] for s, e in raw_cores if region.holds_target(s, e)]
+    if not kept:
+        return [(s, e) for s, e in raw_cores]
+    for part_start, part_end in region.parts:
+        want_lo = max(1, part_start - margin)
+        want_hi = min(chrom_length, part_end + margin)
+        for tile in kept:
+            if tile[0] <= part_start <= tile[1]:
+                tile[0] = min(tile[0], want_lo)
+                break
+        for tile in reversed(kept):
+            if tile[0] <= part_end <= tile[1]:
+                tile[1] = max(tile[1], want_hi)
+                break
+    return [(s, e) for s, e in kept]
 
 
 def plan(targets: List[Target], genome: Genome, settings: Settings,
@@ -265,15 +304,20 @@ def plan(targets: List[Target], genome: Genome, settings: Settings,
     `phases` names densely tiled regions in the same way and gives the placement to use for each.
     """
     for pools in range(max(1, settings.pools), MAX_POOLS + 1):
-        extra_joins: Dict[Tuple[str, str], set] = defaultdict(set)
+        extra_joins: Dict[Tuple[str, str], Set[Tuple[int, int]]] = defaultdict(set)
         for _attempt in range(50):
             regions = build_regions(targets, genome, settings, extra_joins)
             units, joins, crowded = _units_from_regions(regions, genome, settings, more_tiles or {}, pools,
                                                         phases or {})
             if crowded or not joins:
                 break
-            for key, rank in joins:
-                extra_joins[key].add(rank)
+            added = False
+            for key, boundary in joins:
+                if boundary not in extra_joins[key]:
+                    extra_joins[key].add(boundary)
+                    added = True
+            if not added:
+                break
         else:
             raise RuntimeError("Planning did not converge; please report the target file that caused this.")
         if not crowded:
@@ -290,16 +334,16 @@ def plan_units(targets: List[Target], genome: Genome, settings: Settings,
 def _units_from_regions(regions, genome: Genome, settings: Settings, more_tiles, pools: int, phases):
     """Units for the given regions with a fixed number of pools.
 
-    Returns (units, joins, crowded). `joins` lists regions to join with the following region because a
-    single amplicon had no room. `crowded` is True when overlapping amplicons would have to share a pool,
-    which means that more pools are needed.
+    Returns (units, joins, crowded). `joins` lists coordinate boundaries of regions to join because a
+    single amplicon had no room between neighbours. `crowded` is True when overlapping amplicons would
+    have to share a pool, which means that more pools are needed.
     """
     amp_min, amp_max = settings.amplicon_min, settings.amplicon_max
     len_min = settings.length_min
     margin = settings.primer_margin
     dense_room = max(100, int(round(0.06 * settings.amplicon_size)))
     units: List[Unit] = []
-    joins = []
+    joins: List[Tuple[Tuple[str, str], Tuple[int, int]]] = []
     crowded = False
     label_counts: Dict[str, int] = defaultdict(int)
     chain_id = 0
@@ -313,13 +357,26 @@ def _units_from_regions(regions, genome: Genome, settings: Settings, more_tiles,
             span = span_end - span_start + 1
             # A core that holds no base of a target would give an amplicon that covers nothing, so it is left
             # out. This happens at the end of a row of cores that was moved, and in a gap between two targets
-            # that are tiled together. Every target base stays in as many cores as before. At ordinary tiling
-            # a core is kept if it comes within the primer margin of a target, so that the margin stays covered.
+            # that are tiled together. Every target base stays in as many cores as before.
             if region.fold > 1:
                 phase = phases.get((group, chrom, region.start, region.end), 0)
-                dense, step = _dense_cores(span_start, span_end, region.fold, settings, phase)
-                cores.extend((max(1, start), min(chrom_length, end), rank, step, True)
-                             for start, end in dense if region.holds_target(start, end))
+                dense, step = _dense_cores(span_start, span_end, region.fold, settings, phase, chrom_length)
+                raw_dense = [(max(1, start), min(chrom_length, end))
+                             for start, end in dense if region.holds_target(start, end)]
+                # Drop any chromosome-clamped end core whose primer flank is shorter than len_min if the
+                # remaining cores already cover every target base at `region.fold` depth.
+                filtered_dense = []
+                for idx, (c_start, c_end) in enumerate(raw_dense):
+                    clamped_tip = (c_start - 1 < len_min) or (chrom_length - c_end < len_min)
+                    if clamped_tip:
+                        others = [c for k, c in enumerate(raw_dense) if k != idx]
+                        if all(
+                            sum(1 for o_s, o_e in others if o_s <= pos <= o_e) >= region.fold
+                            for p_s, p_e in region.parts for pos in (p_s, p_e)
+                        ):
+                            continue
+                    filtered_dense.append((c_start, c_end))
+                cores.extend((c_start, c_end, rank, step, True) for c_start, c_end in filtered_dense)
                 continue
             count = _tile_count(span, settings)
             extra = more_tiles.get((group, chrom, region.start, region.end), 0)
@@ -328,9 +385,9 @@ def _units_from_regions(regions, genome: Genome, settings: Settings, more_tiles,
             if count == 1:
                 cores.append((span_start, span_end, rank, 0, False))
             else:
-                cores.extend((start, end, rank, 0, True)
-                             for start, end in _tile_cores(span_start, span_end, count, settings)
-                             if region.holds_target(start - margin, end + margin))
+                raw_tiles = _tile_cores(span_start, span_end, count, settings)
+                kept_tiles = _filter_ordinary_tiles(raw_tiles, region, margin, chrom_length)
+                cores.extend((start, end, rank, 0, True) for start, end in kept_tiles)
         cores.sort()
         # 2. How far the primers of each core could lie if nothing else were nearby.
         free_left = [max(1, end + len_min - amp_max + 1) for _start, end, *_rest in cores]
@@ -371,20 +428,29 @@ def _units_from_regions(regions, genome: Genome, settings: Settings, more_tiles,
                     natural = amp_max - len_min - (core_end - core_start + 1)
                     needed = max(needed, min(dense_room, natural, step))
                 if room_left < needed or room_right < needed or largest < amp_min + 40:
-                    limited = position - pools >= 0 or position + pools < count
+                    limited = (
+                        (position - pools >= 0 and left_bound > free_left[j])
+                        or (position + pools < count and right_bound < free_right[j])
+                    )
                     if tiled and limited:
                         crowded = True     # overlapping amplicons would have to share a pool
-                    elif len(region_list) > 1:
-                        # A single amplicon without room: cover its region together with the nearer neighbour.
+                    elif limited and len(region_list) > 1:
+                        # A single amplicon limited by a neighbour: cover its region together with the nearer neighbour.
                         region = region_list[rank]
                         before = region.start - region_list[rank - 1].end if rank > 0 else None
                         after = region_list[rank + 1].start - region.end if rank + 1 < len(region_list) else None
                         if before is not None and (after is None or before <= after):
-                            joins.append((key, rank - 1))
+                            joins.append((key, (region_list[rank - 1].end, region.start)))
                         else:
-                            joins.append((key, rank))
+                            joins.append((key, (region.end, region_list[rank + 1].start)))
                     elif limited:
                         crowded = True
+                    elif room_left < len_min or room_right < len_min or largest < amp_min:
+                        region = region_list[rank]
+                        raise ValueError(
+                            f"Target '{region.names[0]}' ({chrom}:{region.start}-{region.end}) lies too close to the "
+                            f"end of {chrom} ({chrom_length} bases) to leave room for primers."
+                        )
                 region = region_list[rank]
                 label = _label(region.names[0])
                 label_counts[label] += 1
@@ -404,19 +470,22 @@ def _units_from_regions(regions, genome: Genome, settings: Settings, more_tiles,
 
 
 def covered_bases(
-    targets: List[Target], inserts: List[Tuple[str, int, int]]
+    targets: List[Target],
+    inserts: List[Tuple[str, int, int]],
+    groups: List[str] | None = None,
 ) -> List[Tuple[Target, int, List[Tuple[int, int]]]]:
-    """For each target, the number of bases inside at least one insert and the uncovered stretches."""
-    by_chrom: Dict[str, List[Tuple[int, int]]] = defaultdict(list)
-    for chrom, start, end in inserts:
-        by_chrom[chrom].append((start, end))
-    for intervals in by_chrom.values():
+    """For each target, the number of bases inside at least one insert of its group and the uncovered stretches."""
+    by_place: Dict[Tuple[str, str], List[Tuple[int, int]]] = defaultdict(list)
+    for index, (chrom, start, end) in enumerate(inserts):
+        group = groups[index] if groups else "main"
+        by_place[(group, chrom)].append((start, end))
+    for intervals in by_place.values():
         intervals.sort()
     results = []
     for target in targets:
         position = target.start
         gaps = []
-        for start, end in by_chrom.get(target.chrom, []):
+        for start, end in by_place.get((target.group, target.chrom), []):
             if end < position:
                 continue
             if start > target.end:
@@ -479,17 +548,22 @@ def unneeded_inserts(targets: List[Target], inserts: List[Tuple[str, int, int]],
     return sorted(unneeded)
 
 
-def tiling_reached(targets: List[Target], inserts: List[Tuple[str, int, int]]) -> List[Tuple[int, int]]:
-    """For each target: the smallest number of inserts that cover any one of its bases, and the number
-    of its bases that lie in at least as many inserts as were asked for."""
-    by_chrom: Dict[str, List[Tuple[int, int]]] = defaultdict(list)
-    for chrom, start, end in inserts:
-        by_chrom[chrom].append((start, end))
+def tiling_reached(
+    targets: List[Target],
+    inserts: List[Tuple[str, int, int]],
+    groups: List[str] | None = None,
+) -> List[Tuple[int, int]]:
+    """For each target: the smallest number of inserts of its group that cover any one of its bases,
+    and the number of its bases that lie in at least as many inserts as were asked for."""
+    by_place: Dict[Tuple[str, str], List[Tuple[int, int]]] = defaultdict(list)
+    for index, (chrom, start, end) in enumerate(inserts):
+        group = groups[index] if groups else "main"
+        by_place[(group, chrom)].append((start, end))
     results = []
     for target in targets:
         # Changes in the number of covering inserts along the target.
         changes: Dict[int, int] = defaultdict(int)
-        for start, end in by_chrom.get(target.chrom, []):
+        for start, end in by_place.get((target.group, target.chrom), []):
             if end < target.start or start > target.end:
                 continue
             changes[max(start, target.start)] += 1

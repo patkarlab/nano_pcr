@@ -42,6 +42,7 @@ class Pair:
     size: int
     penalty: float
     size_relaxed: bool = False
+    tm_relaxed: bool = False
 
 
 class CandidateBuilder:
@@ -156,6 +157,7 @@ def pairs_in_window(forward: List[Candidate], reverse: List[Candidate], low: int
     reverse = sorted(reverse, key=lambda r: r.end)
     ends = [r.end for r in reverse]
     for tm_limit in (settings.max_pair_tm_difference, settings.max_pair_tm_difference + 3.0, 99.0):
+        tm_relaxed = tm_limit > settings.max_pair_tm_difference
         pairs = []
         for f in forward:
             first = bisect.bisect_left(ends, f.start + low - 1)
@@ -166,7 +168,7 @@ def pairs_in_window(forward: List[Candidate], reverse: List[Candidate], low: int
                     continue
                 size = r.end - f.start + 1
                 penalty = f.penalty + r.penalty + 2.0 * abs(size - nominal) / width + 0.5 * difference
-                pairs.append(Pair(f.cid, r.cid, size, penalty, relaxed))
+                pairs.append(Pair(f.cid, r.cid, size, penalty, relaxed, tm_relaxed))
         if pairs:
             pairs.sort(key=lambda p: (p.penalty, p.forward, p.reverse))
             return pairs[:MAX_PAIRS_PER_UNIT]

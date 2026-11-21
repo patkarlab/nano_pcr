@@ -71,13 +71,52 @@ class Optimiser:
         self.scale_dimer = 1.0
         self.scale_penalty = 1.0
         self.groups = sorted({unit.group for unit in self.units})
-        # Neighbouring amplicons can be offered the very same primer. Such candidates are tied together so
-        # that the search can tell when one primer would be used by two amplicons.
-        places: Dict[tuple, List[int]] = defaultdict(list)
-        for cid, candidate in candidates.items():
-            places[(candidate.chrom, candidate.side, candidate.start, candidate.end)].append(cid)
+        # Neighbouring amplicons can be offered the very same primer or primers whose 3' ends overlap.
+        # Such candidates across different units are tied together so that one primer (or footprint) is not
+        # used by two amplicons when avoidable.
+        parent = {cid: cid for cid in candidates}
+
+        def find_root(x: int) -> int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        def union(a: int, b: int) -> None:
+            ra, rb = find_root(a), find_root(b)
+            if ra != rb:
+                parent[rb] = ra
+
+        by_seq: Dict[str, List[Candidate]] = defaultdict(list)
+        by_strand: Dict[Tuple[str, str], List[Candidate]] = defaultdict(list)
+        for candidate in candidates.values():
+            by_seq[candidate.seq].append(candidate)
+            by_strand[(candidate.chrom, candidate.side)].append(candidate)
+        for same_seq in by_seq.values():
+            first_unit = same_seq[0]
+            for other in same_seq[1:]:
+                if other.unit != first_unit.unit:
+                    union(first_unit.cid, other.cid)
+                else:
+                    for prior in same_seq:
+                        if prior.unit != other.unit:
+                            union(prior.cid, other.cid)
+                            break
+        window = max(1, settings.three_prime_window)
+        for strand_list in by_strand.values():
+            ordered_strand = sorted(strand_list, key=lambda c: c.three_prime)
+            for idx, cand_a in enumerate(ordered_strand):
+                for jdx in range(idx + 1, len(ordered_strand)):
+                    cand_b = ordered_strand[jdx]
+                    if cand_b.three_prime - cand_a.three_prime >= window:
+                        break
+                    if cand_a.unit != cand_b.unit:
+                        union(cand_a.cid, cand_b.cid)
+        components: Dict[int, List[int]] = defaultdict(list)
+        for cid in candidates:
+            components[find_root(cid)].append(cid)
         self.twin: Dict[int, int] = {}
-        for number, cids in enumerate(group for group in places.values() if len(group) > 1):
+        for number, cids in enumerate(group for group in components.values() if len(group) > 1):
             for cid in cids:
                 self.twin[cid] = number
 

@@ -3,14 +3,14 @@
 This script uses none of the nano_pcr code. It reads the output tables, the target
 file and the genome, and checks by plain text comparison that:
   1. every primer is the genome sequence at its stated position,
-  2. every primer occurs exactly once in the whole genome (either strand, no mismatch),
+  2. every unmarked primer occurs once in the primary genome (when genome specificity was enabled),
   3. amplicon positions and sizes agree with the primer positions,
   4. no two amplicons in one pool overlap, and no primer is used by two amplicons,
-  5. every target base lies between the primers of at least one amplicon, and of as many
-     amplicons as the tiling asked for,
+  5. every target base lies between the primers of at least one amplicon of its group, and of as
+     many amplicons as the tiling asked for,
   6. the sequence to order ends in the target-specific primer, and what precedes it (a tail,
      a unique molecular identifier) is the same for every primer of one direction,
-  7. every amplicon holds at least one target base between its primers.
+  7. every amplicon holds at least one target base of its group between its primers.
 
 It also lists amplicons that could be left out without any target base falling below the tiling
 asked for. This is information, not a fault: nano_pcr leaves an amplicon out only if the other
@@ -23,7 +23,9 @@ The output prefix is the output folder plus the prefix of the run, for example p
 The search for exact occurrences is much faster with the package pyahocorasick installed
 (python3 -m pip install pyahocorasick); without it, each primer is searched for separately.
 """
+import configparser
 import csv
+import fnmatch
 import os
 import sys
 import time
@@ -39,17 +41,70 @@ except ImportError:
 if len(sys.argv) != 4:
     sys.exit(__doc__)
 prefix, targets_path, fasta_path = sys.argv[1:4]
-complement = str.maketrans("ACGTacgt", "TGCAtgca")
+complement = str.maketrans("ACGTRYMKWSBDHVNacgtrymkwsbdhvn", "TGCAYRKMWSVHDBNtgcayrkmwsvhdbn")
 
 
 def reverse_complement(sequence):
     return sequence.translate(complement)[::-1]
 
 
-primers = list(csv.DictReader(open(prefix + ".primers.tsv"), delimiter="\t"))
-amplicons = list(csv.DictReader(open(prefix + ".amplicons.tsv"), delimiter="\t"))
+# Optional run settings written next to the output tables.
+specificity_used = True
+ignore_path = ""
+group_patterns = {}
+settings_path = prefix + ".settings.txt"
+if os.path.exists(settings_path):
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.optionxform = str
+    with open(settings_path) as handle:
+        parser.read_file(handle)
+    if parser.has_section("specificity"):
+        specificity_used = bool(parser.get("specificity", "bwa_index", fallback="").strip())
+    if parser.has_section("input"):
+        ignore_path = parser.get("input", "ignore_regions", fallback="").strip()
+    if parser.has_section("groups"):
+        for grp, text in parser.items("groups"):
+            group_patterns[grp] = [p.strip() for p in text.split(",") if p.strip()]
+
+
+def group_of_target(name):
+    for grp, patterns in group_patterns.items():
+        if any(fnmatch.fnmatchcase(name, pattern) for pattern in patterns):
+            return grp
+    return "main"
+
+
+def group_of_pool(pool_label):
+    grp, sep, number = pool_label.rpartition("_")
+    return grp if sep and number.isdigit() else "main"
+
+
+with open(prefix + ".primers.tsv") as handle:
+    primers = list(csv.DictReader(handle, delimiter="\t"))
+with open(prefix + ".amplicons.tsv") as handle:
+    amplicons = list(csv.DictReader(handle, delimiter="\t"))
 fasta = pysam.FastaFile(fasta_path)
+ref_set = set(fasta.references)
 problems = []
+
+
+def resolve_chrom(name):
+    if name in ref_set:
+        return name
+    alt = name[3:] if name.startswith("chr") else "chr" + name
+    return alt if alt in ref_set else name
+
+
+ignored_spans = defaultdict(list)
+if ignore_path and os.path.exists(ignore_path):
+    with open(ignore_path) as handle:
+        for line in handle:
+            if not line.strip() or line.startswith(("#", "track", "browser")):
+                continue
+            parts = line.split()
+            chrom = resolve_chrom(parts[0])
+            if chrom in ref_set:
+                ignored_spans[chrom].append((int(parts[1]), int(parts[2])))
 
 # 1. Primer sequence against the genome.
 for row in primers:
@@ -58,7 +113,11 @@ for row in primers:
     if expected != row["sequence"]:
         problems.append(f"{row['primer']}: sequence differs from the genome at {row['chrom']}:{row['start']}-{row['end']}")
 
-# 2. Exact occurrences in the whole genome.
+# 2. Exact occurrences in the primary genome (excluding _alt/_fix contigs and declared exclusion intervals).
+marked_elsewhere = {
+    row["amplicon"] for row in amplicons if "binds elsewhere in the genome" in row.get("notes", "")
+}
+designed_contigs = {row["chrom"] for row in primers}
 names_of = defaultdict(set)
 for row in primers:
     names_of[row["sequence"]].add(row["primer"])
@@ -76,7 +135,16 @@ counts = defaultdict(int)
 started = time.time()
 bases = 0
 for chrom in fasta.references:
-    sequence = fasta.fetch(chrom).upper()
+    if chrom.endswith(("_alt", "_fix")) and chrom not in designed_contigs:
+        continue
+    seq_chars = list(fasta.fetch(chrom).upper())
+    for mask_lo, mask_hi in ignored_spans.get(chrom, ()):
+        lo_idx = max(0, mask_lo)
+        hi_idx = min(len(seq_chars), mask_hi)
+        if hi_idx > lo_idx:
+            seq_chars[lo_idx:hi_idx] = ["N"] * (hi_idx - lo_idx)
+    sequence = "".join(seq_chars)
+    del seq_chars
     bases += len(sequence)
     if automaton is not None:
         for _end, names in automaton.iter(sequence):
@@ -84,7 +152,6 @@ for chrom in fasta.references:
                 counts[name] += 1
     else:
         for pattern, names in names_of.items():
-            # Overlapping occurrences of one primer are not expected in practice; count() is enough here.
             found = sequence.count(pattern)
             for name in names:
                 counts[name] += found
@@ -93,7 +160,7 @@ palindromes = sum(1 for row in primers if row["sequence"] == reverse_complement(
 distribution = defaultdict(int)
 for row in primers:
     distribution[counts[row["primer"]]] += 1
-    if counts[row["primer"]] != 1:
+    if specificity_used and counts[row["primer"]] != 1 and row["amplicon"] not in marked_elsewhere:
         problems.append(f"{row['primer']}: occurs {counts[row['primer']]} times in the genome")
 
 # 3. Amplicons against primers.
@@ -102,7 +169,6 @@ for row in primers:
     by_amplicon[row["amplicon"]][row["direction"]] = row
 for row in amplicons:
     pair = by_amplicon[row["amplicon"]]
-    directions = sorted(pair)
     if len(pair) != 2:
         problems.append(f"{row['amplicon']}: expected two primers, found {len(pair)}")
         continue
@@ -137,38 +203,42 @@ shared_primers = [names for names in shared.values() if len(names) > 1]
 for names in shared_primers:
     problems.append("the same primer is used by " + " and ".join(names))
 
-# 5. Coverage of targets by inserts, and how many amplicons cover each base.
+# 5. Coverage of targets by inserts of the same group, and how many amplicons cover each base.
 inserts = defaultdict(list)
 for row in amplicons:
-    inserts[row["chrom"]].append((int(row["insert_start"]), int(row["insert_end"])))
+    inserts[(group_of_pool(row["pool"]), row["chrom"])].append((int(row["insert_start"]), int(row["insert_end"])))
 asked = {}
 if os.path.exists(prefix + ".coverage.tsv"):       # the tiling asked for each target, as the design understood it
-    for row in csv.DictReader(open(prefix + ".coverage.tsv"), delimiter="\t"):
-        asked[(row["chrom"], int(row["start"]), int(row["end"]))] = int(row.get("tiling_asked") or 1)
+    with open(prefix + ".coverage.tsv") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            asked[(row["target"], row["chrom"], int(row["start"]), int(row["end"]))] = int(row.get("tiling_asked") or 1)
 target_count = target_bases = uncovered_bases = 0
 depth_counts = defaultdict(int)
-wanted_at = {}                                      # (chromosome, position) -> tiling asked for that target base
-for line in open(targets_path):
-    if not line.strip() or line.startswith(("#", "track", "browser")):
-        continue
-    parts = line.rstrip("\r\n").split("\t") if "\t" in line else line.split()
-    chrom, start, end = parts[0], int(parts[1]) + 1, int(parts[2])
-    name = parts[3].strip() if len(parts) > 3 else f"{chrom}:{start}-{end}"
-    target_count += 1
-    target_bases += end - start + 1
-    covering = [(s, e) for s, e in inserts.get(chrom, []) if s <= end and e >= start]
-    lowest = None
-    for position in range(start, end + 1):
-        depth = sum(1 for s, e in covering if s <= position <= e)
-        lowest = depth if lowest is None else min(lowest, depth)
-        if depth == 0:
-            uncovered_bases += 1
-    depth_counts[lowest] += 1
-    wanted = asked.get((chrom, start, end), 1)
-    if lowest < wanted:
-        problems.append(f"target {name}: some bases lie in only {lowest} amplicons, {wanted} asked")
-    for position in range(start, end + 1):
-        wanted_at[(chrom, position)] = max(wanted, wanted_at.get((chrom, position), 0))
+wanted_at = {}                                      # (group, chromosome, position) -> tiling asked for that target base
+with open(targets_path) as handle:
+    for line in handle:
+        if not line.strip() or line.startswith(("#", "track", "browser")):
+            continue
+        parts = line.rstrip("\r\n").split("\t") if "\t" in line else line.split()
+        chrom = resolve_chrom(parts[0])
+        start, end = int(parts[1]) + 1, int(parts[2])
+        name = parts[3].strip() if len(parts) > 3 and parts[3].strip() not in ("", ".") else f"{chrom}:{start}-{end}"
+        grp = group_of_target(name)
+        target_count += 1
+        target_bases += end - start + 1
+        covering = [(s, e) for s, e in inserts.get((grp, chrom), []) if s <= end and e >= start]
+        lowest = None
+        for position in range(start, end + 1):
+            depth = sum(1 for s, e in covering if s <= position <= e)
+            lowest = depth if lowest is None else min(lowest, depth)
+            if depth == 0:
+                uncovered_bases += 1
+        depth_counts[lowest] += 1
+        wanted = asked.get((name, chrom, start, end), 1)
+        if lowest < wanted:
+            problems.append(f"target {name}: some bases lie in only {lowest} amplicons, {wanted} asked")
+        for position in range(start, end + 1):
+            wanted_at[(grp, chrom, position)] = max(wanted, wanted_at.get((grp, chrom, position), 0))
 
 # 6. Tails and identifiers.
 heads = defaultdict(set)
@@ -180,12 +250,13 @@ for direction, found in heads.items():
     if len(found) > 1:
         problems.append(f"{direction} primers carry {len(found)} different tails")
 
-# 7. Amplicons without a target base, and amplicons that could be left out.
+# 7. Amplicons without a target base of their own group, and amplicons that could be left out.
 held = {}
 depth_at = defaultdict(int)
 for row in amplicons:
-    keys = [(row["chrom"], position) for position in range(int(row["insert_start"]), int(row["insert_end"]) + 1)
-            if (row["chrom"], position) in wanted_at]
+    grp = group_of_pool(row["pool"])
+    keys = [(grp, row["chrom"], position) for position in range(int(row["insert_start"]), int(row["insert_end"]) + 1)
+            if (grp, row["chrom"], position) in wanted_at]
     held[row["amplicon"]] = keys
     for key in keys:
         depth_at[key] += 1

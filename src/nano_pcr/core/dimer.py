@@ -92,9 +92,13 @@ def pair_score(seq_a: str, seq_b: str, kmer_min: int, kmer_max: int) -> float:
     for k in range(kmer_min, kmer_max + 1):
         positions: Dict[str, list] = {}
         for start in range(len(seq_b) - k + 1):
-            positions.setdefault(seq_b[start:start + k], []).append(len(seq_b) - (start + k))
+            stretch_b = seq_b[start:start + k]
+            if _PLAIN.issuperset(stretch_b):
+                positions.setdefault(stretch_b, []).append(len(seq_b) - (start + k))
         for start in range(len(seq_a) - k + 1):
             stretch = seq_a[start:start + k]
+            if not _PLAIN.issuperset(stretch):
+                continue
             partner = reverse_complement(stretch)
             if partner in positions:
                 gc = stretch.count("G") + stretch.count("C")
@@ -199,6 +203,8 @@ def olivar_pair_score(seq_a: str, seq_b: str) -> float:
             places = [(start, 1.0 / (len(seq_b) - (start + k) + 1)) for start in range(len(seq_b) - k + 1)]
         for start, place_weight in places:
             stretch = seq_b[start:start + k]
+            if not _PLAIN.issuperset(stretch):
+                continue
             gc = stretch.count("G") + stretch.count("C")
             offset = complement.find(stretch)
             while offset >= 0:

@@ -32,8 +32,8 @@ def full_oligo(side: str, specific: str, settings: Any) -> str:
 
 
 def junction(side: str, settings: Any) -> str:
-    """The fixed bases of the head that touch the target-specific part, at most JUNCTION of them."""
-    return _PLAIN_END.search(head_of(side, settings)).group(0)[-JUNCTION:]
+    """The contiguous fixed ACGT bases of the head that touch the target-specific part."""
+    return _PLAIN_END.search(head_of(side, settings)).group(0)
 
 
 def examined(side: str, specific: str, settings: Any) -> str:

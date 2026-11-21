@@ -32,7 +32,8 @@ amplicon_size = 600
 size_tolerance = 0.10
 # Bases added to both sides of every target.
 target_padding = 0
-# Smallest distance between a primer and the nearest target base.
+# Smallest distance between a primer and the outer edge of a target (or merged region); internal tile
+# primers of a multi-amplicon target lie inside the target, covered by adjacent overlapping tiles.
 primer_margin = 15
 # Targets closer together than this are covered together.
 join_distance = 200
@@ -81,6 +82,8 @@ primer_nm = 50
 [variants]
 # Primers may not overlap a variant at or above this allele frequency.
 max_variant_frequency = 0.01
+# Ignore VCF records that failed upstream quality filters (FILTER other than PASS or .).
+pass_variants_only = yes
 
 [specificity]
 # Prefix of a BWA index of the same genome (the files prefix.bwt, prefix.sa and so on).

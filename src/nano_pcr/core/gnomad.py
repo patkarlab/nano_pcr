@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import os
 from collections import defaultdict
-from typing import Dict, List, Tuple
+from typing import Dict, List, Set, Tuple
 
 import pysam
 
@@ -55,14 +55,18 @@ def fetch_variants(bed_path: str, out_path: str, flank: int = 1500, minimum_freq
         core = name[3:]
         return (0, int(core)) if core.isdigit() else (1, core)
 
+    ordered_chroms = sorted(regions, key=chrom_rank)
     with open(plain, "w") as out:
         out.write("##fileformat=VCFv4.2\n")
         out.write(f"##source=nano-pcr fetch-variants from {url_template}\n")
         out.write(f"##nano_pcr_flank={flank}\n")
+        for chrom in ordered_chroms:
+            for start, end in regions[chrom]:
+                out.write(f"##nano_pcr_region={chrom}:{start}-{end}\n")
         for key in fields:
             out.write(f'##INFO=<ID={key},Number=A,Type=Float,Description="Alternative allele frequency ({key})">\n')
         out.write("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n")
-        for chrom in sorted(regions, key=chrom_rank):
+        for chrom in ordered_chroms:
             url = url_template.format(chrom=chrom)
             log.info("Reading %s (%d regions)", url, len(regions[chrom]))
             # Reading a remote file leaves a copy of its index in the working folder. It is removed
@@ -70,10 +74,23 @@ def fetch_variants(bed_path: str, out_path: str, flank: int = 1500, minimum_freq
             local_index = os.path.basename(url) + ".tbi"
             had_index = os.path.exists(local_index)
             tabix = pysam.TabixFile(url, encoding="utf-8")
+            last_pos = 0
+            seen_at_pos: Set[Tuple[str, str]] = set()
             try:
                 for start, end in regions[chrom]:
                     for line in tabix.fetch(chrom, start - 1, end):
                         parts = line.split("\t", 8)
+                        pos = int(parts[1])
+                        # A multi-base deletion spanning two unmerged intervals can be returned in both;
+                        # keep VCF output strictly coordinate-sorted and free of duplicate records.
+                        if pos < last_pos:
+                            continue
+                        if pos > last_pos:
+                            last_pos = pos
+                            seen_at_pos.clear()
+                        allele_key = (parts[3], parts[4])
+                        if allele_key in seen_at_pos:
+                            continue
                         info = {}
                         for entry in parts[7].split(";"):
                             key, _, value = entry.partition("=")
@@ -88,6 +105,7 @@ def fetch_variants(bed_path: str, out_path: str, flank: int = 1500, minimum_freq
                                     pass
                         if highest < minimum_frequency:
                             continue
+                        seen_at_pos.add(allele_key)
                         text = ";".join(f"{key}={info[key]}" for key in fields if key in info)
                         out.write("\t".join(parts[:5] + [".", parts[6], text]) + "\n")
                         kept += 1

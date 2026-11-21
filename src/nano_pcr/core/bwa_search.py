@@ -39,10 +39,16 @@ MISMATCH_SCALE = 0.0415   # 5 percent mismatched bases give strength 0.30, 10 pe
 THREE_PRIME_FACTOR = 0.17
 NEIGHBOUR_FACTOR = 0.5
 MINIMUM_PRODUCT = 30
+MINIMUM_PRODUCT_WEIGHT = 0.02
 SCREEN_BATCH = 2000       # primers per call in the quick first search
 FULL_BATCH = 400          # primers per call in the exhaustive search, which needs far more memory per primer
 REPEAT_LOAD = 10.0        # off-target load given to a primer that lies in a repeat
 GRCH38_EXCLUSIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resources", "GRCh38_GRC_exclusions.bed")
+
+
+def is_alt_or_fix_contig(name: str) -> bool:
+    """True for alternate haplotype or fix-patch contigs (e.g. chr11_KI270832v1_alt) that duplicate primary chromosomes."""
+    return name.endswith(("_alt", "_fix"))
 
 
 @dataclass
@@ -124,6 +130,9 @@ class BindingSiteFinder:
             for level in range(1, settings.max_mismatches + 1)
         }
         self.ignore = read_ignore_regions(settings.ignore_regions, genome)
+        alt_contigs = [name for name in genome.lengths if is_alt_or_fix_contig(name)]
+        if alt_contigs:
+            log.info("  %d alternate/fix contigs in the reference are ignored as off-target copies", len(alt_contigs))
 
     def _ensure_dictionary(self, prefix: str) -> None:
         """pybwa needs a sequence dictionary next to the index; write it if it is missing."""
@@ -141,6 +150,8 @@ class BindingSiteFinder:
             ) from error
 
     def _ignored(self, chrom: str, start: int, end: int) -> bool:
+        if is_alt_or_fix_contig(chrom):
+            return True
         return any(start <= hi and end >= lo for lo, hi in self.ignore.get(chrom, ()))
 
     def find(self, candidates: List[Candidate]) -> Dict[int, List[Site]]:
@@ -274,11 +285,32 @@ def size_factor(size: int, settings: Any) -> float:
     return max(0.1, 1.0 - 0.9 * (size - full) / span)
 
 
+def self_product_weight(site_list: List[Site], settings: Any) -> float:
+    """Weight of products that one primer could make on its own (two of its sites facing each other)."""
+    total = 0.0
+    forwards = [s for s in site_list if s.forward]
+    reverses = [s for s in site_list if not s.forward]
+    for f in forwards:
+        for r in reverses:
+            if f.chrom != r.chrom or r.start <= f.start:
+                continue
+            size = r.end - f.start + 1
+            if MINIMUM_PRODUCT <= size <= settings.product_limit:
+                weight = f.strength * r.strength * size_factor(size, settings)
+                if weight >= MINIMUM_PRODUCT_WEIGHT:
+                    total += weight
+    return total
+
+
+ProductLocus = Tuple[str, int, int, int, bool, float]
+
+
 def find_products(candidates: Dict[int, Candidate], sites: Dict[int, List[Site]], settings: Any):
-    """Unintended products between any two candidate primers.
+    """Unintended products between any two candidate primers (including single-primer inverted repeats).
 
     Returns (edges, self_products, examples). `edges` maps a candidate to a list of
     (other candidate, weight); a weight counts only when both primers end up in the same pool.
+    `examples` maps (min_cid, max_cid)—including (cid, cid)—to all predicted product loci.
     """
     forward_sites: Dict[str, List[Site]] = defaultdict(list)
     reverse_sites: Dict[str, List[Site]] = defaultdict(list)
@@ -286,7 +318,7 @@ def find_products(candidates: Dict[int, Candidate], sites: Dict[int, List[Site]]
         for site in site_list:
             (forward_sites if site.forward else reverse_sites)[site.chrom].append(site)
     weights: Dict[Tuple[int, int], float] = defaultdict(float)
-    examples: Dict[Tuple[int, int], Tuple[str, int, int, int, bool]] = {}
+    examples: Dict[Tuple[int, int], List[ProductLocus]] = defaultdict(list)
     self_products: Dict[int, float] = defaultdict(float)
     for chrom, forwards in forward_sites.items():
         reverses = sorted(reverse_sites.get(chrom, []), key=lambda s: s.end)
@@ -305,17 +337,17 @@ def find_products(candidates: Dict[int, Candidate], sites: Dict[int, List[Site]]
                 weight = f.strength * r.strength * size_factor(size, settings)
                 if both_intended:
                     weight *= NEIGHBOUR_FACTOR
-                if weight < 0.02:
+                if weight < MINIMUM_PRODUCT_WEIGHT:
                     continue
                 if f.cid == r.cid:
                     self_products[f.cid] += weight
+                    examples[(f.cid, f.cid)].append((chrom, f.start, r.end, size, False, weight))
                     continue
                 key = (min(f.cid, r.cid), max(f.cid, r.cid))
                 weights[key] += weight
-                if key not in examples or not both_intended:
-                    examples[key] = (chrom, f.start, r.end, size, both_intended)
+                examples[key].append((chrom, f.start, r.end, size, both_intended, weight))
     edges: Dict[int, List[Tuple[int, float]]] = defaultdict(list)
     for (a, b), weight in weights.items():
         edges[a].append((b, weight))
         edges[b].append((a, weight))
-    return edges, self_products, examples
+    return edges, self_products, dict(examples)

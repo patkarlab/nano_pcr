@@ -15,7 +15,7 @@ from ..core.bwa_search import (
     Site,
     find_products,
     intended_sites,
-    size_factor,
+    self_product_weight,
 )
 from ..core.io_utils import peak_memory_gb, read_fixed_primers, setup_logging
 from ..core.primer_qc import NUMBER_OF_TIERS, Candidate
@@ -72,18 +72,6 @@ class DesignResult:
     seconds: float = 0.0
     notes: List[str] = field(default_factory=list)
     left_out: List[Unit] = field(default_factory=list)   # planned amplicons that turned out not to be needed
-
-
-def _self_product(site_list: List[Site], settings: Settings) -> float:
-    """Weight of products that one primer could make on its own (two of its sites facing each other)."""
-    total = 0.0
-    forwards = [s for s in site_list if s.forward]
-    reverses = [s for s in site_list if not s.forward]
-    for f in forwards:
-        for r in reverses:
-            if f.chrom == r.chrom and 0 < r.end - f.start + 1 <= settings.product_limit and r.start > f.start:
-                total += f.strength * r.strength * size_factor(r.end - f.start + 1, settings)
-    return total
 
 
 def run_design(settings: Settings) -> DesignResult:
@@ -145,20 +133,20 @@ def run_design(settings: Settings) -> DesignResult:
         return not candidate.too_many_hits and candidate.offtarget_load <= settings.max_offtarget_load
 
     # An amplicon that fills most of the size window leaves little room for its primers. Where that room
-    # holds no primer within the strict or the first relaxed limits, the region gets one amplicon more.
+    # holds no primer within the strict or the first relaxed limits, the region gets one amplicon more
+    # (raising the number of pools automatically if `pools` was set to 1).
     more_tiles: Dict[Tuple[str, str, int, int], int] = {}
     crowded: List[str] = []
-    if settings.pools > 1:
-        for unit in units:
-            room = min(unit.left_hi - unit.left_lo + 1, unit.right_hi - unit.right_lo + 1)
-            if unit.fold > 1 or room >= ROOMY_ZONE or unit.core_length < 2 * MINIMUM_SPLIT_CORE:
-                continue
-            for side in "FR":
-                good = sum(1 for c in builder.side(unit, side) if c.tier <= 1)
-                if good < settings.min_candidates_per_side:
-                    more_tiles[region_of(unit)] = 1
-                    crowded.append(unit.name)
-                    break
+    for unit in units:
+        room = min(unit.left_hi - unit.left_lo + 1, unit.right_hi - unit.right_lo + 1)
+        if unit.fold > 1 or room >= ROOMY_ZONE or unit.core_length < 2 * MINIMUM_SPLIT_CORE:
+            continue
+        for side in "FR":
+            good = sum(1 for c in builder.side(unit, side) if c.tier <= 1)
+            if good < settings.min_candidates_per_side:
+                more_tiles[region_of(unit)] = 1
+                crowded.append(unit.name)
+                break
     # The amplicons of a densely tiled region are fixed in place by the tiling, so where they lie decides
     # which primers they can have. A few placements are tried and, for each region, the one whose worst
     # amplicon has the most usable primers is kept. The first placement never needs more amplicons than
@@ -211,16 +199,17 @@ def run_design(settings: Settings) -> DesignResult:
         notes.append(f"One amplicon left too little room for good primers in {len(more_tiles)} "
                      f"{'region' if len(more_tiles) == 1 else 'regions'}, which {'was' if len(more_tiles) == 1 else 'were'} "
                      f"therefore covered by one amplicon more. Names in the first plan: {', '.join(crowded)}.")
-    if variants is not None and variants.flank is not None:
-        reach = max(max(unit.region_start - unit.left_lo, unit.right_hi - unit.region_end) for unit in units)
-        if reach > variants.flank:
+    if variants is not None:
+        reach = variants.uncovered_reach(targets, units)
+        if reach > 0:
             wanted = int(-(-reach // 500) * 500)
-            log.warning("The variant file reaches %d bases around each target, but primers can lie up to %d bases "
-                        "away", variants.flank, reach)
-            notes.append(f"The variant file holds variants within {variants.flank} bases of each target, but in this "
-                         f"design primers can lie up to {reach} bases from a target. Primers further out than "
-                         f"{variants.flank} bases were not checked against common variants. Download the variants "
-                         f"again with --flank {wanted} and repeat the design.")
+            described_flank = f"{variants.flank} bases" if variants.flank is not None else "the fetched regions"
+            log.warning("The variant file covers %s around each target, but primers can lie up to %d bases "
+                        "away from the nearest target", described_flank, reach)
+            notes.append(f"The variant file holds variants within {described_flank} of each target, but in this "
+                         f"design primers can lie up to {reach} bases from a target (including intronic gaps between "
+                         f"merged targets). Primers in uncovered intervals were not checked against common variants. "
+                         f"Download the variants again with --flank {wanted} and repeat the design.")
     if settings.pools != pools_asked:
         log.info("Overlapping amplicons cannot share a pool, so %d pools are used instead of %d",
                  settings.pools, pools_asked)
@@ -269,7 +258,7 @@ def run_design(settings: Settings) -> DesignResult:
         log.info("No BWA index given: primers are not checked for binding elsewhere in the genome")
         sites = intended_sites(everything)
     for candidate in everything:
-        own = _self_product(sites[candidate.cid], settings)
+        own = self_product_weight(sites[candidate.cid], settings)
         candidate.penalty += settings.offtarget_penalty * (candidate.offtarget_load + own)
 
     # ---------------------------------------------------------------- final candidates and pairs
@@ -341,15 +330,10 @@ def run_design(settings: Settings) -> DesignResult:
     start = optimiser.start
     log.info("Dimer burden %.0f before and %.0f after optimisation", start.dimer, solution.dimer)
 
-    # ---------------------------------------------------------------- thermodynamic check
-    log.info("Checking 3' interactions thermodynamically")
-    polished = polish(optimiser, thermo, settings) if settings.polish_rounds > 0 else 0
-
     # ---------------------------------------------------------------- amplicons that are not needed
     # The plan is made before the primers are known. Once they are, an amplicon can turn out to be
-    # unnecessary: every target base inside it lies in enough other amplicons. This happens at the end of
-    # a densely tiled region and where one amplicon reaches across two neighbouring targets. Such
-    # amplicons are left out; all others keep their primers and pools.
+    # unnecessary: every target base inside it lies in enough other amplicons. Removing spare amplicons
+    # before thermodynamic polishing avoids replacing good primers merely to dodge a dimer with a discarded unit.
     left_out: List[Unit] = []
     if settings.remove_redundant:
         chosen = [pairs[unit.index][optimiser.choice[position]] for position, unit in enumerate(optimiser.units)]
@@ -369,6 +353,10 @@ def run_design(settings: Settings) -> DesignResult:
                          f"out ({names}), because every target base between {'its' if len(left_out) == 1 else 'their'} "
                          f"primers lies in enough other amplicons, at least {settings.primer_margin} bases from their "
                          f"primers. Set remove_redundant = no to keep such amplicons.")
+
+    # ---------------------------------------------------------------- thermodynamic check
+    log.info("Checking 3' interactions thermodynamically")
+    polished = polish(optimiser, thermo, settings) if settings.polish_rounds > 0 else 0
 
     final_choice, final_shift = list(optimiser.choice), dict(optimiser.shift)
     optimiser.reset(start.choice, start.shift)

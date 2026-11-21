@@ -1,11 +1,17 @@
 """Small sequence helpers used across the package."""
 from __future__ import annotations
 
-_COMPLEMENT = str.maketrans("ACGTNacgtn", "TGCANtgcan")
+import re
+
+_COMPLEMENT = str.maketrans(
+    "ACGTRYMKWSBDHVNacgtrymkwsbdhvn",
+    "TGCAYRKMWSVHDBNtgcayrkmwsvhdbn",
+)
+_G4_MOTIF = re.compile(r"G{3,}[ACGT]{1,7}G{3,}[ACGT]{1,7}G{3,}[ACGT]{1,7}G{3,}")
 
 
 def reverse_complement(seq: str) -> str:
-    """Return the reverse complement of a DNA sequence."""
+    """Return the reverse complement of a DNA sequence (including IUPAC ambiguity codes)."""
     return seq.translate(_COMPLEMENT)[::-1]
 
 
@@ -57,3 +63,8 @@ def lowercase_fraction(seq: str) -> float:
 def is_plain_dna(seq: str) -> bool:
     """True when the sequence contains only A, C, G and T."""
     return bool(seq) and set(seq.upper()) <= set("ACGT")
+
+
+def has_g_quadruplex(seq: str) -> bool:
+    """True when the sequence contains four runs of at least three Gs separated by 1 to 7 bases."""
+    return bool(_G4_MOTIF.search(seq.upper()))

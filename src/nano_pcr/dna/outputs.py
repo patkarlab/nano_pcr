@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import statistics
+from collections import defaultdict
 from typing import Dict, List
 
 from .. import __version__
@@ -19,6 +20,19 @@ def write_outputs(result: DesignResult) -> Dict[str, str]:
     base = os.path.join(settings.output_directory, settings.prefix)
     paths: Dict[str, str] = {}
 
+    # Detect any unavoidable shared or overlapping primers among the chosen pairs.
+    exact_uses: Dict[tuple, List[str]] = defaultdict(list)
+    seq_uses: Dict[str, List[str]] = defaultdict(list)
+    for position, unit in enumerate(optimiser.units):
+        pair = result.pairs[unit.index][optimiser.choice[position]]
+        for cid in (pair.forward, pair.reverse):
+            cand = result.candidates[cid]
+            exact_uses[(cand.chrom, cand.side, cand.start, cand.end)].append(unit.name)
+            seq_uses[cand.seq].append(unit.name)
+    exact_shared_units = {
+        name for names in list(exact_uses.values()) + list(seq_uses.values()) if len(set(names)) > 1 for name in names
+    }
+
     amplicons = []
     for position, unit in enumerate(optimiser.units):
         pair = result.pairs[unit.index][optimiser.choice[position]]
@@ -28,12 +42,18 @@ def write_outputs(result: DesignResult) -> Dict[str, str]:
         notes = []
         if pair.size_relaxed:
             notes.append("size outside the requested window")
+        if pair.tm_relaxed:
+            notes.append("pair melting temperature difference outside limit")
         if max(forward.tier, reverse.tier) > 0:
             notes.append(f"relaxed primer limits (tier {max(forward.tier, reverse.tier)})")
         if gc_fraction(sequence) > 0.68:
             notes.append("amplicon rich in G and C")
         if gc_fraction(sequence) < 0.30:
             notes.append("amplicon poor in G and C")
+        if unit.name in exact_shared_units:
+            notes.append("shares the same primer with another amplicon")
+        elif any(optimiser.twin_count.get(optimiser.twin.get(cid, -1), 0) > 1 for cid in (forward.cid, reverse.cid)):
+            notes.append("primer overlaps another amplicon's primer")
         notes.extend(forward.notes + reverse.notes)
         amplicons.append(dict(unit=unit, pair=pair, forward=forward, reverse=reverse, pool=pool,
                               gc=gc_fraction(sequence), notes=sorted(set(notes))))
@@ -96,8 +116,9 @@ def write_outputs(result: DesignResult) -> Dict[str, str]:
 
     # ---------------------------------------------------------------- coverage of the targets
     inserts = [(a["unit"].chrom, a["forward"].end + 1, a["reverse"].start - 1) for a in amplicons]
-    coverage = covered_bases(result.targets, inserts)
-    reached = tiling_reached(result.targets, inserts)
+    insert_groups = [a["unit"].group for a in amplicons]
+    coverage = covered_bases(result.targets, inserts, groups=insert_groups)
+    reached = tiling_reached(result.targets, inserts, groups=insert_groups)
     rows = []
     for (target, covered, gaps), (lowest, enough) in zip(coverage, reached):
         length = target.end - target.start + 1
@@ -120,21 +141,29 @@ def write_outputs(result: DesignResult) -> Dict[str, str]:
     write_table(paths["interactions"],
                 ["pool", "primer_with_paired_3_end", "partner", "free_energy_kilocalories_per_mole",
                  "melting_temperature", "strong"],
-                [[i.pool, i.first, i.second, f"{i.dg:.1f}", f"{i.tm:.0f}",
+                [[i.pool, i.first, i.second, cut_two_decimals(i.dg), f"{i.tm:.0f}",
                   "yes" if i.dg <= settings.flag_dimer_dg else ""] for i in result.interactions])
-    name_of = {}
+    name_of: Dict[int, List[str]] = defaultdict(list)
     for a in amplicons:
-        name_of[a["forward"].cid] = f"{a['unit'].name}_F"
-        name_of[a["reverse"].cid] = f"{a['unit'].name}_R"
+        name_of[a["forward"].cid].append(f"{a['unit'].name}_F")
+        name_of[a["reverse"].cid].append(f"{a['unit'].name}_R")
     product_rows = []
     for cid, key in optimiser.selected.items():
-        for other, weight in optimiser.edges.get(cid, ()):
+        label = optimiser.pool_label(key)
+        primer_a = "/".join(name_of[cid])
+        # Single-primer inverted-repeat products (cid == other).
+        for chrom, start, end, size, _both, locus_weight in result.product_examples.get((cid, cid), ()):
+            product_rows.append([label, primer_a, primer_a, chrom, start, end, size,
+                                 "off-target", f"{locus_weight:.2f}"])
+        # Two-primer products in the same pool.
+        for other, _edge_weight in optimiser.edges.get(cid, ()):
             if other > cid and optimiser.selected.get(other) == key:
-                chrom, start, end, size, both_intended = result.product_examples[(cid, other)]
-                product_rows.append([optimiser.pool_label(key), name_of[cid], name_of[other], chrom, start, end, size,
-                                     "between neighbouring amplicons" if both_intended else "off-target",
-                                     f"{weight:.2f}"])
-    product_rows.sort(key=lambda r: (r[7], -float(r[8])))
+                primer_b = "/".join(name_of[other])
+                for chrom, start, end, size, both_intended, locus_weight in result.product_examples.get((cid, other), ()):
+                    product_rows.append([label, primer_a, primer_b, chrom, start, end, size,
+                                         "between neighbouring amplicons" if both_intended else "off-target",
+                                         f"{locus_weight:.2f}"])
+    product_rows.sort(key=lambda r: (r[7], -float(r[8]), r[3], int(r[4])))
     paths["products"] = base + ".products.tsv"
     write_table(paths["products"], ["pool", "primer_a", "primer_b", "chrom", "start", "end", "size", "kind",
                                     "weight"], product_rows)
@@ -161,6 +190,9 @@ def write_outputs(result: DesignResult) -> Dict[str, str]:
         pools[a["pool"]] = pools.get(a["pool"], 0) + 1
     relaxed = [a["unit"].name for a in amplicons if max(a["forward"].tier, a["reverse"].tier) > 0]
     size_relaxed = [a["unit"].name for a in amplicons if a["pair"].size_relaxed]
+    tm_relaxed = [a["unit"].name for a in amplicons if a["pair"].tm_relaxed]
+    shared_flagged = [a["unit"].name for a in amplicons if any("primer" in n and ("shares" in n or "overlaps" in n)
+                                                               for n in a["notes"])]
     risky = [a["unit"].name for a in amplicons if any("binds elsewhere" in n for n in a["notes"])]
     gc_extreme = [a["unit"].name for a in amplicons if a["gc"] > 0.68 or a["gc"] < 0.30]
     with_variant = [a["unit"].name for a in amplicons
@@ -243,6 +275,8 @@ def write_outputs(result: DesignResult) -> Dict[str, str]:
         "Items to look at before ordering.",
         f"Amplicons designed with relaxed primer limits: {listing(relaxed)}.",
         f"Amplicons outside the requested size window: {listing(size_relaxed)}.",
+        f"Amplicons with primer melting temperature difference above limit: {listing(tm_relaxed)}.",
+        f"Amplicons sharing or overlapping a primer with another amplicon: {listing(shared_flagged)}.",
         f"Amplicons with extreme base composition, which often amplify poorly: {listing(gc_extreme)}.",
     ]
     lines.extend(["", "Notes."] + (result.notes or ["None."]))
