@@ -3,6 +3,23 @@
 All notable changes to `nano_pcr` are documented in this file.
 Versioning follows [Semantic Versioning](https://semver.org/): versions `0.y.z` denote pre-production releases prior to wet-lab validation; `1.0.0` is reserved for the bench-validated clinical production release.
 
+## [0.2.2] - 2026-11-21
+
+### Added
+- **RNA fusion-transcript & PTD primer design engine (`nano_pcr.rna`):**
+  - Spliced RefSeq/GENCODE GFF3 & GTF parser (`rna/transcripts.py`) with `-` strand orientation handling, `chrY` PAR1/PAR2 duplicate exclusion, exon-junction genomic block liftover, variant projection across spliced exons, and CDS codon-phase verification (`validate-fusions`).
+  - Decoupled 1D interval-stabbing anchor planner (`rna/model.py`) supporting `canonical_exon_exon` multi-partner hubs, `exonic_breakpoint_zone` with cryptic pseudoexon tolerance (e.g. *FIP1L1::PDGFRA*), `itd_ptd` partial tandem duplications (*KMT2A*-PTD, *PAX5*-PTD) constrained to stay divergent on linear wild-type mRNA, asymmetric partner offset shifting for short 5'/3' exons (*P2RY8::CRLF2*), and intron-spanning endogenous housekeeping controls (`>= 3,000 bp` genomic intron).
+  - Proof-of-Concept subset selection (`--select` / `select_fusions` supporting fusion IDs, `GENE5::GENE3`, `PAX5-PTD`, `KMT2A-PTD`, wildcards, and `@file` lists, plus `--panel pan|myeloid|lymphoid|poc`).
+  - Dual spliced-transcriptome + genome BWA specificity search (`rna/specificity.py`), declared paralog sharing (`allow_declared` vs `strict_unique` with internal insert divergence verification), and automatic Hard Wild-Type Exclusion Conflict Graph.
+  - Single-tube-first pool colouring + multi-restart simulated annealing (`rna/optimize.py`) and hub-aware 3' thermodynamic polishing (`rna/polish.py`).
+  - Wet-lab primer qualification & RT outputs (`rna/qc.py`, `rna/outputs.py`): T7-IVT non-human-stuffer synthetic positive-control minigenes (`qc_constructs.fa`), wild-type adjacent-exon cognate mates (`validation_mates.tsv`), untailed/outer GSP-RT primer tables (`rt_primers.tsv`), `junctions.tsv`, `uncovered_junctions.tsv`, `controls.tsv`, and `expected_products.fa`.
+- **Unified single-command pipeline (`nano-pcr design --mode dna|rna|both`, `src/nano_pcr/unified.py`):**
+  - Built-in `dna`, `rna`, and combined `both` modes in one unified CLI and `settings.ini` (`1 DNA + 1 RNA` pool default, optional `--umi yes|no` defaulting to `no`, unified `<prefix>.combined_order.tsv`, `<prefix>.combined_expected_products.fa`, and `<prefix>.combined_report.txt`).
+- **Independent RNA verifier & test suites:** Zero-shared-code `tools/verify_rna_design.py` checking 10 clinical and mathematical invariants, plus `tests/test_rna.py` and `tests/test_unified.py`.
+
+### Clinical / Panel Impact
+- Enables 1-tube (or conflict-split 2-tube) Nanopore multiplex cDNA fusion and PTD (*PAX5*-PTD, *KMT2A*-PTD) panel design alongside genomic DNA panels in a single unified pipeline, with Proof-of-Concept subset ordering and carryover-safe synthetic primer verification constructs.
+
 ## [0.2.1] - 2026-11-21
 
 ### Fixed
