@@ -25,6 +25,8 @@ class Settings:
     variant_frequency_fields: str = "AF_grpmax, AF_sas, AF"
     fixed_primers: str = ""
     ignore_regions: str = ""
+    # [selection]
+    select_dna: str = ""
     # [amplicon]
     amplicon_size: int = 600
     size_tolerance: float = 0.10
@@ -195,6 +197,7 @@ class Settings:
 # Section of the settings file in which each key is expected.
 SECTIONS = {
     "input": ["targets", "genome", "variants", "variant_frequency_fields", "fixed_primers", "ignore_regions"],
+    "selection": ["select_dna"],
     "amplicon": ["amplicon_size", "size_tolerance", "target_padding", "primer_margin", "join_distance",
                  "min_flank", "tile_min_flank", "tile_overlap", "remove_redundant"],
     "umi": ["umi", "umi_forward", "umi_reverse"],
@@ -264,6 +267,10 @@ def load_settings(path: str) -> Settings:
             value = _convert(key, text, kinds[key])
             if key in PATH_KEYS and value and not os.path.isabs(value):
                 value = os.path.normpath(os.path.join(base, value))
+            elif key == "select_dna" and isinstance(value, str) and value.startswith("@"):
+                rel = value[1:]
+                if not os.path.isabs(rel):
+                    value = "@" + os.path.normpath(os.path.join(base, rel))
             setattr(settings, key, value)
     return settings
 

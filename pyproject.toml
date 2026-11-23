@@ -34,6 +34,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "nano_pcr.core" = ["resources/*.bed"]
+"nano_pcr.dna" = ["data/*.tsv", "data/*.bed"]
 "nano_pcr.rna" = ["data/*.tsv"]
 
 [tool.pytest.ini_options]

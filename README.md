@@ -6,20 +6,21 @@ For genomic DNA panels (`--mode dna`), you give it a BED file of targets and a r
 
 It is built on published software for multiplex primer design: the pool-level optimisation of SADDLE as implemented in Olivar, the tiling in alternating pools of primalscheme and Olivar, and the genome-wide specificity and variant checks of NGS-PrimerPlex and MPD. The file `DESIGN_BASIS.md` says for each part of the tool which published tool it follows and what was added.
 
-This is version 0.2.4 (`0.y.z` pre-production series; `1.0.0` is reserved for bench-validated clinical production). Every DNA and RNA design can be checked with independent scripts (`tools/verify_dna_design.py` and `tools/verify_rna_design.py`) that share zero code with `nano_pcr`.
+This is version 0.2.5 (`0.y.z` pre-production series; `1.0.0` is reserved for bench-validated clinical production). Every DNA and RNA design can be checked with independent scripts (`tools/verify_dna_design.py` and `tools/verify_rna_design.py`) that share zero code with `nano_pcr`.
 
 ## Unified pipeline (`DNA`, `RNA`, or `both` in one command)
 
-Design a combined Proof-of-Concept panel (`1 DNA tube` at `3,000 bp` covering 28 AML/MDS/MPN/MDS-MPN/ALL genes + `1 RNA tube` at `500 bp`, `umi = no` by default) selecting only the exact fusions and PTDs you wish to order:
+Design a combined panel using the bundled **51-gene Focused DNA Panel** (`260` amplicons in `2` DNA pools at `3,000 bp`, or subsetted to any Proof-of-Concept gene list with `--select-dna`) alongside your chosen RNA fusions & PTDs (`--select` at `500 bp`, `umi = no` by default):
 
     nano-pcr design examples/poc_combined/poc_settings.ini --genome /path/to/hg38.fa --gff3 /path/to/GRCh38_latest_genomic.gff.gz --bwa-index /path/to/hg38.fa
 
-Design only an RNA Proof-of-Concept subset (including *PAX5*-PTD and *KMT2A*-PTD alongside *BCR::ABL1*, *KMT2A::AFF1*, and *FIP1L1::PDGFRA*):
+Design a smaller Proof-of-Concept subset from both bundled catalogs without editing any BED or TSV files:
 
-    nano-pcr design --mode rna --select "BCR::ABL1,KMT2A::AFF1,FIP1L1::PDGFRA,PAX5-PTD,KMT2A-PTD" --gff3 /path/to/GRCh38_latest_genomic.gff.gz --genome /path/to/hg38.fa --bwa-index /path/to/hg38.fa --out poc_rna
+    nano-pcr design --mode both --select-dna "NPM1,FLT3,CEBPA,TP53,UBTF,ASXL1,JAK2,CALR,PAX5,NT5C2" --select "BCR::ABL1,KMT2A::AFF1,FIP1L1::PDGFRA,PAX5-PTD,KMT2A-PTD" --gff3 /path/to/GRCh38_latest_genomic.gff.gz --genome /path/to/hg38.fa --bwa-index /path/to/hg38.fa --out poc_combined
 
-Browse or validate the bundled curated haematology catalog (`148` transcripts, `151` fusion/PTD pairs across `--panel poc | myeloid | lymphoid | pan`):
+Browse or validate the bundled curated DNA (`51` genes, `467` GRCh38 exon/splice intervals) and RNA (`148` transcripts, `151` fusion/PTD pairs) catalogs:
 
+    nano-pcr list-dna-genes
     nano-pcr list-fusions --panel poc
     nano-pcr validate-fusions --gff3 /path/to/GRCh38_latest_genomic.gff.gz --genome /path/to/hg38.fa
     nano-pcr rna verify poc_rna/rna_panel /path/to/GRCh38_latest_genomic.gff.gz /path/to/hg38.fa

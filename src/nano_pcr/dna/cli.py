@@ -121,6 +121,7 @@ def _yes_no(text: str) -> bool:
 
 
 def _design(args) -> int:
+    from .catalog import default_dna_data_path
     from .config import Settings, load_settings
     from .outputs import write_outputs
     from .pipeline import log, run_design
@@ -130,6 +131,10 @@ def _design(args) -> int:
         value = getattr(args, key)
         if value:
             setattr(settings, key, os.path.abspath(value) if key != "prefix" else value)
+    if getattr(args, "select_dna", None):
+        settings.select_dna = args.select_dna
+    if not settings.targets and settings.select_dna:
+        settings.targets = default_dna_data_path("focussed_dna_panel.hg38.bed")
     for key in ("amplicon_size", "size_tolerance", "pools", "threads", "umi", "dimer_score"):
         value = getattr(args, key)
         if value is not None:
@@ -151,6 +156,22 @@ def _design(args) -> int:
     log.info("Finished in %.0f seconds. Report: %s", result.seconds, paths["report"])
     with open(paths["report"]) as handle:
         print(handle.read())
+    return 0
+
+
+def _list_dna_genes(args) -> int:
+    from .catalog import load_dna_panel_catalog, match_dna_token, parse_dna_select_tokens
+
+    rows = load_dna_panel_catalog()
+    if getattr(args, "select_dna", None):
+        tokens = parse_dna_select_tokens(args.select_dna)
+        rows = [r for r in rows if any(match_dna_token(t, r["gene"], r["gene"]) for t in tokens)]
+    print("gene\ttranscript\tchrom\tsheet_regions\tresolved_exons\tamplicons_3000bp\tdisease_group")
+    for r in rows:
+        print(
+            f"{r['gene']}\t{r['transcript']}\t{r['chrom']}\t{r['sheet_regions']}\t"
+            f"{r['resolved_exons']}\t{r['amplicons_3000bp']}\t{r['disease_group']}"
+        )
     return 0
 
 
@@ -188,9 +209,11 @@ def register_parser(subparsers) -> None:
         "design", help="design a panel",
         description="Design a panel. Everything can be given in a settings file, on the command line, or both; "
                     "the command line wins. Example: nano-pcr dna design --targets panel.bed "
-                    "--genome hg38.fa --bwa-index hg38.fa --amplicon-size 1000 --umi yes --tiling 'FLT3*=3' --out my_panel")
+                    "--genome hg38.fa --bwa-index hg38.fa --amplicon-size 3000 --umi no --out my_panel")
     design.add_argument("settings", nargs="?", help="settings file (see 'example-settings'); optional")
-    design.add_argument("--targets", help="targets in BED format")
+    design.add_argument("--targets", help="targets in BED format (omit with --select-dna to use bundled 51-gene panel)")
+    design.add_argument("--select-dna", dest="select_dna",
+                        help="comma-separated DNA gene symbols, wildcards, or @file subset")
     design.add_argument("--genome", help="reference genome in FASTA format, with its .fai index")
     design.add_argument("--bwa-index", dest="bwa_index", help="prefix of the BWA index of the same genome")
     design.add_argument("--variants", help="variant frequencies (see 'fetch-variants')")
@@ -211,6 +234,10 @@ def register_parser(subparsers) -> None:
     design.add_argument("--prefix", help="prefix of the output files")
     design.add_argument("--threads", type=int, help="number of processor threads to use")
     design.set_defaults(run=_design)
+
+    ls_genes = commands.add_parser("list-genes", help="list the bundled 51-gene Focused DNA Panel or a --select-dna subset")
+    ls_genes.add_argument("--select", dest="select_dna", help="comma-separated gene symbols, wildcards, or @file")
+    ls_genes.set_defaults(run=_list_dna_genes)
 
     fetch = commands.add_parser("fetch-variants", help="download variant frequencies around the targets from gnomAD")
     fetch.add_argument("--targets", required=True, help="targets in BED format (hg38)")

@@ -3,6 +3,18 @@
 All notable changes to `nano_pcr` are documented in this file.
 Versioning follows [Semantic Versioning](https://semver.org/): versions `0.y.z` denote pre-production releases prior to wet-lab validation; `1.0.0` is reserved for the bench-validated clinical production release.
 
+## [0.2.5] - 2026-11-23
+
+### Added / Changed
+- **Bundled 51-Gene Focused DNA Panel (`src/nano_pcr/dna/data/`, `examples/poc_combined/dna_poc_targets.bed`):**
+  - Integrated all **51 genes** from `Focussed_DNA_Panel.xlsx` onto official NCBI RefSeq MANE Select GRCh38 (`hg38`) exon/CDS/splice coordinates (`467` intervals, `105.7 kb`), planning into **`260` amplicons across `2` alternating DNA pools (`DNA_1` + `DNA_2`) at `3,000 bp`** (`467` at `600 bp`, `387` at `1,000 bp`, `303` at `2,000 bp`, `206` at `5,000 bp`).
+  - Resolved four RefSeq exon-numbering / hotspot edge cases during audit: included *ZEB2* RefSeq exon 10 (`H1038R` codon on `NM_014795.4`) alongside exon 8; included *NRAS* exon 3 (`Q61`) alongside exons 2 & 4 at zero extra amplicons; spanned *NT5C2* exons 9-11 & 13-16 (`R238`, `R291`, `K359`, `R367`, `D407`) across 18- and 19-exon RefSeq isoforms; extended *CSF1R* through exon 21 (`+3` amplicons) to capture the kinase activation loop and C-terminal `Y969`; and included full *NOTCH1* exon 34 `3'UTR` (`c.*371A>G` / `c.*378G>A`) and *NPM1* `150 bp` intron 10 splice-acceptor region.
+- **Built-in DNA gene subsetting (`--select-dna` / `[selection] select_dna`) & `list-dna-genes` CLI:**
+  - Added `--select-dna` (comma-separated gene symbols, wildcards, or `@file`) to both `nano-pcr design` and `nano-pcr dna design`, plus `nano-pcr list-dna-genes`, allowing bench Proof-of-Concept subsets to be ordered directly from the 51-gene catalog without manually editing BED files.
+
+### Clinical / Panel Impact
+- Aligns the repository's genomic DNA catalog 1:1 with the laboratory's 51-gene myeloid/HMMS/VEXAS/CHIP/B-ALL/T-ALL Focused DNA Panel while supporting instant Proof-of-Concept gene subsetting in the unified pipeline.
+
 ## [0.2.4] - 2026-11-22
 
 ### Changed / Added

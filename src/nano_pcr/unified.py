@@ -31,8 +31,8 @@ genome = /path/to/hg38.fa
 variants =
 variant_frequency_fields = AF_grpmax, AF_sas, AF
 ignore_regions =
-# DNA panel input (required when mode = dna or both)
-targets = targets.bed
+# DNA panel input (leave targets empty in mode = dna/both to use the bundled 51-gene Focused DNA Panel)
+targets =
 # RNA fusion panel inputs (gff3 required when mode = rna or both; leave fusions/transcripts/controls
 # empty to use the bundled curated haematology catalog)
 gff3 = /path/to/GRCh38_latest_genomic.gff.gz
@@ -41,9 +41,11 @@ transcripts =
 controls =
 
 [selection]
+# Optional DNA Proof-of-Concept gene subset (leave empty for all 51 genes, or e.g. NPM1, FLT3, CEBPA, TP53, UBTF)
+select_dna =
 # RNA fusion preset: pan | myeloid | lymphoid | poc
 panel = poc
-# Optional Proof-of-Concept subset: e.g. BCR::ABL1, KMT2A::AFF1, PAX5-PTD, KMT2A-PTD, FIP1L1::PDGFRA
+# Optional RNA Proof-of-Concept subset: e.g. BCR::ABL1, KMT2A::AFF1, PAX5-PTD, KMT2A-PTD, FIP1L1::PDGFRA
 select_fusions =
 include_controls = yes
 include_ptd = yes
@@ -112,17 +114,21 @@ def _detect_mode(args, parser_cfg: Optional[configparser.ConfigParser]) -> str:
         if val in ("dna", "rna", "both"):
             return val
 
-    has_dna = bool(getattr(args, "targets", None))
+    has_dna = bool(getattr(args, "targets", None)) or bool(getattr(args, "select_dna", None))
     has_rna = any(
         bool(getattr(args, k, None))
         for k in ("gff3", "fusions", "select_fusions", "panel", "transcripts")
     )
     if parser_cfg is not None:
-        if parser_cfg.has_option("input", "targets") and parser_cfg.get("input", "targets").strip():
+        if (
+            (parser_cfg.has_option("input", "targets") and parser_cfg.get("input", "targets").strip())
+            or (parser_cfg.has_option("selection", "select_dna") and parser_cfg.get("selection", "select_dna").strip())
+        ):
             has_dna = True
         if (
             (parser_cfg.has_option("input", "gff3") and parser_cfg.get("input", "gff3").strip())
-            or parser_cfg.has_section("selection")
+            or (parser_cfg.has_option("selection", "select_fusions") and parser_cfg.get("selection", "select_fusions").strip())
+            or (parser_cfg.has_option("selection", "panel") and parser_cfg.get("selection", "panel").strip())
             or parser_cfg.has_section("product")
         ):
             has_rna = True
@@ -171,6 +177,10 @@ def _load_dna_from_unified_ini(path: str) -> DnaSettings:
             value = _dna_convert(key, text, kinds[key])
             if key in DNA_PATH_KEYS and value and not os.path.isabs(value):
                 value = os.path.normpath(os.path.join(base, value))
+            elif key == "select_dna" and isinstance(value, str) and value.startswith("@"):
+                rel = value[1:]
+                if not os.path.isabs(rel):
+                    value = "@" + os.path.normpath(os.path.join(base, rel))
             setattr(settings, key, value)
     return settings
 
@@ -292,11 +302,17 @@ def _unified_design(args) -> int:
 
     mode = _detect_mode(args, cfg)
     if mode == "dna":
+        from .dna.catalog import default_dna_data_path
+
         dna_settings = _load_dna_from_unified_ini(args.settings) if args.settings else DnaSettings(pools=1)
         for key in ("targets", "genome", "variants", "bwa_index", "ignore_regions", "output_directory", "prefix"):
             val = getattr(args, key, None)
             if val:
                 setattr(dna_settings, key, os.path.abspath(val) if key != "prefix" else val)
+        if getattr(args, "select_dna", None):
+            dna_settings.select_dna = args.select_dna
+        if not dna_settings.targets:
+            dna_settings.targets = default_dna_data_path("focussed_dna_panel.hg38.bed")
         if getattr(args, "dna_amplicon_size", None) is not None:
             dna_settings.amplicon_size = args.dna_amplicon_size
         elif getattr(args, "amplicon_size", None) is not None:
@@ -336,6 +352,8 @@ def _unified_design(args) -> int:
         return 0
 
     # mode == "both"
+    from .dna.catalog import default_dna_data_path
+
     dna_settings = _load_dna_from_unified_ini(args.settings) if args.settings else DnaSettings(pools=1)
     rna_settings = _load_rna_from_unified_ini(args.settings) if args.settings else RnaSettings(pools=1)
 
@@ -348,6 +366,10 @@ def _unified_design(args) -> int:
         val = getattr(args, key, None)
         if val:
             setattr(dna_settings, key, os.path.abspath(val))
+    if getattr(args, "select_dna", None):
+        dna_settings.select_dna = args.select_dna
+    if not dna_settings.targets:
+        dna_settings.targets = default_dna_data_path("focussed_dna_panel.hg38.bed")
     for key in ("size_tolerance", "threads", "umi", "dimer_score"):
         val = getattr(args, key, None)
         if val is not None:
@@ -390,7 +412,7 @@ def _unified_example(args) -> int:
 
 
 def register_unified_commands(subparsers) -> None:
-    """Register top-level unified pipeline commands (`design`, `example-settings`, `list-fusions`, `validate-fusions`)."""
+    """Register top-level unified commands (`design`, `example-settings`, `list-dna-genes`, `list-fusions`, etc.)."""
     design = subparsers.add_parser(
         "design",
         help="unified pipeline: design DNA, RNA fusion, or combined DNA+RNA panels in one command",
@@ -398,7 +420,10 @@ def register_unified_commands(subparsers) -> None:
     )
     design.add_argument("--mode", choices=["dna", "rna", "both"],
                         help="pipeline mode: dna, rna, or both (auto-detected from inputs/settings if omitted)")
-    design.add_argument("--targets", help="genomic DNA targets in BED format (for mode=dna or both)")
+    design.add_argument("--targets",
+                        help="genomic DNA targets in BED format (omit in mode=dna/both to use bundled 51-gene panel)")
+    design.add_argument("--select-dna", dest="select_dna",
+                        help="comma-separated DNA gene symbols, wildcards, or @file subset from the 51-gene panel")
     design.add_argument("--size-tolerance", dest="size_tolerance", type=float, help="DNA amplicon size tolerance")
     design.add_argument("--tiling", action="append", metavar="FOLD or PATTERN=FOLD", help="DNA N-fold tiling rule")
     design.add_argument("--dna-amplicon-size", dest="dna_amplicon_size", type=int, help="DNA target amplicon size")
@@ -411,6 +436,10 @@ def register_unified_commands(subparsers) -> None:
     ex = subparsers.add_parser("example-settings", help="print example settings for dna, rna, or unified both mode")
     ex.add_argument("--mode", choices=["dna", "rna", "both"], default="both")
     ex.set_defaults(run=_unified_example)
+
+    ls_dna = subparsers.add_parser("list-dna-genes", help="list the bundled 51-gene Focused DNA Panel or a --select filter")
+    ls_dna.add_argument("--select", dest="select_dna", help="comma-separated DNA gene symbols, wildcards, or @file")
+    ls_dna.set_defaults(run=dna_cli._list_dna_genes)
 
     ls = subparsers.add_parser("list-fusions", help="list curated RNA fusions/PTDs by preset or --select filter")
     ls.add_argument("--fusions", help="custom fusions.tsv (omit for bundled catalog)")

@@ -138,6 +138,21 @@ def read_targets(path: str, genome: Genome, settings: Settings) -> List[Target]:
             targets.append(Target(chrom, start, end, name, _group_of(name, settings), fold))
     if not targets:
         raise ValueError(f"No targets found in {path}")
+    if getattr(settings, "select_dna", ""):
+        from .catalog import match_dna_token, parse_dna_select_tokens
+
+        tokens = parse_dna_select_tokens(settings.select_dna)
+        if tokens:
+            unmatched = [
+                tok for tok in tokens
+                if not any(match_dna_token(tok, _label(t.name), t.name) for t in targets)
+            ]
+            if unmatched:
+                raise ValueError(f"select_dna pattern(s) matched no targets in {path}: {', '.join(unmatched)}")
+            targets = [
+                t for t in targets
+                if any(match_dna_token(tok, _label(t.name), t.name) for tok in tokens)
+            ]
     return targets
 
 

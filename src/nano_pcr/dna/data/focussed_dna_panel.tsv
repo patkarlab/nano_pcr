@@ -1,0 +1,52 @@
+gene	transcript	chrom	strand	sheet_regions	resolved_exons	disease_group	amplicons_3000bp	notes
+ASXL1	NM_015338.6	chr20	+	Exons10-13	exons10-13	Myeloid Malignancies	3	Exons 10-13 including G646Wfs*12 through stop codon
+BCOR	NM_001123385.2	chrX	-	Exons2-15	exons2-15	Myeloid Malignancies	7	Full coding sequence (exon 1 is 5'UTR)
+CALR	NM_004343.4	chr19	+	Exon9	exon9	Myeloid Malignancies	1	Type 1 52-bp del (L367fs) & Type 2 5-bp ins (K385fs)
+CBL	NM_005188.4	chr11	+	Exon4-9	exons4-9	Myeloid Malignancies	2	TKB, linker & RING finger domains
+CEBPA	NM_004364.5	chr19	-	Exon1	exon1	Myeloid Malignancies	1	Full coding exon (single-read N-term + bZIP phasing)
+CSF1R	NM_001288705.3	chr5	-	Exons2-14	exons2-21	Myeloid Malignancies	7	Extended from sheet Exons2-14 to Exons2-21 (+3 amplicons) to include kinase loop & Y969
+CSF3R	NM_000760.4	chr1	-	Exons14-17	exons14-17	Myeloid Malignancies	1	Membrane-proximal (T618I/T640N) & C-terminal truncations in 1 amplicon
+DDX41	NM_016222.4	chr5	-	Exon1-17	exons1-17	HMMS	2	Full coding germline + somatic R525H
+DNMT3A	NM_022552.5	chr2	-	Exons1-23	exons2-23	Myeloid Malignancies	9	Full coding exons 2-23 including R882 (exon 1 is non-coding 5'UTR 27.7 kb upstream)
+ETV6	NM_001987.5	chr12	+	Exons1-8	exons1-8	Myeloid Malignancies	7	Full coding sequence
+EZH2	NM_004456.5	chr7	-	Exons2-20	exons2-20	Myeloid Malignancies	9	Full coding sequence (exon 1 is 5'UTR)
+FLT3	NM_004119.3	chr13	-	Exons13-16,20	exons13,14,15,16,20	Myeloid Malignancies	3	JM/ITD (exons 13-16) + activation loop TKD (exon 20)
+GATA1	NM_002049.4	chrX	+	Exons2-6	exons2-6	Myeloid Malignancies	2	Full coding including exon 2 GATA1s domain
+GATA2	NM_032638.5	chr3	-	Exons2-6	exons2-6	Myeloid Malignancies	3	Full coding exons 2-6 (intron 4 +9.5 kb enhancer spanned inside exons 4-5 3 kb amplicon)
+IDH1	NM_005896.4	chr2	-	Exon4	exon4	Myeloid Malignancies	1	R132 hotspot exon
+IDH2	NM_002168.4	chr15	-	Exon4,5	exons4-5	Myeloid Malignancies	1	R140 & R172 hotspots (merged in 1 amplicon)
+IKZF1	NM_006060.6	chr7	+	Exon4-6	exons4-6	Myeloid Malignancies	3	DNA-binding ZnF1-4 including N159Y (exon 5)
+IL7R	NM_002185.5	chr5	+	Exons5-7	exons5-7	Myeloid Malignancies	1	Transmembrane cysteine insertions (exon 6) & flanking exons in 1 amplicon
+JAK2	NM_004972.4	chr9	+	Exon12-16	exons12-16	Myeloid Malignancies	3	Exon 12, V617F (exon 14), and B-ALL R683G/S (exon 16)
+KIT	NM_000222.3	chr4	+	Exons 8,9,17	exons8,9,17	AML	2	Extracellular (exons 8-9) + kinase loop D816/N822 (exon 17)
+KRAS	NM_004985.5	chr12	-	Exons2-4	exons2-4	Myeloid Malignancies	2	G12/G13 (exon 2), Q61 (exon 3), K117/A146 (exon 4)
+MPL	NM_005373.3	chr1	+	Exon10-12	exons10-12	Myeloid Malignancies	2	S505N & W515L/K/A/R through C-terminus
+NF1	NM_001042492.3	chr17	+	Exons1-58	exons1-58	Myeloid Malignancies	31	Full 58-exon tumour suppressor (3 kb intronic primers bypass NF1P pseudogenes)
+NOTCH1	NM_017617.5	chr9	-	Exons26-27, 34,3'UTR	exons26,27,34	AML/T-ALL	3	HD (exons 26-27) + TAD/PEST + full 3'UTR (c.*371A>G / c.*378G>A)
+NPM1	NM_002520.7	chr5	+	Exon 9-11,6,7,intronic	exons5,6,7,9,10,11	Myeloid Malignancies	4	Exons 5-7, 9-11 + 150 bp intron 10 splice-acceptor region
+NRAS	NM_002524.5	chr1	-	Exon2,4	exons2-4	Myeloid Malignancies	2	Added Exon 3 (Q61) to sheet Exon2,4 at 0 extra amplicons (merges with Exon 2)
+PAX5	NM_016734.3	chr9	-	Exon 3, P80R hotspot	exon3	Lymphoid Malignancies	1	Paired-box P80R entity-defining B-ALL hotspot
+PHF6	NM_001015877.2	chrX	+	Exons2-10	exons2-10	Myeloid Malignancies	5	Full coding sequence (exons 1 & 11 are UTRs)
+PPM1D	NM_003620.4	chr17	+	Exons1-6	exons1-6	CHIP, therapy related	6	Full coding including exon 6 truncating hotspot
+PTEN	NM_000314.8	chr10	+	Exons1-9	exons1-9	Myeloid Malignancies	8	Full coding (3 kb intronic primers avoid processed pseudogene PTENP1)
+PTPN11	NM_002834.5	chr12	+	Exons1-15	exons1-15	Myeloid Malignancies	12	Full coding sequence (exon 16 is 3'UTR)
+RUNX1	NM_001754.5	chr21	-	Exon2-9	exons2-9	Myeloid Malignancies	8	Full coding sequence on NM_001754.5
+SETBP1	NM_015559.3	chr18	+	Exons2-6	exons2-6	Myeloid Malignancies	6	Full coding sequence including exon 4 SKI degron
+SETD1B	NM_001353345.2	chr12	+	Exons2-17	exons2-17	Myeloid Malignancies	10	Full coding sequence
+SETD2	NM_014159.7	chr3	-	Exons1-21	exons1-21	Myeloid Malignancies	19	Full coding sequence
+SF3B1	NM_012433.4	chr2	-	Exons9-16	exons9-16	Myeloid Malignancies	3	HEAT repeats exons 9-16 (E622-D781 including K700E)
+SH2B3	NM_005475.3	chr12	+	Exons2-8	exons2-8	Myeloid Malignancies	2	Full coding sequence
+SRSF2	NM_001195427.2	chr17	-	Exons1,2	exons1-2	Myeloid Malignancies	1	Full coding sequence including P95 hotspot in 1 amplicon
+STAG2	NM_001042750.2	chrX	+	Exons3-35	exons3-35	Myeloid Malignancies	18	Full coding sequence (exons 1-2 are 5'UTR)
+TET2	NM_001127208.3	chr4	+	Exons3-11	exons3-11	Myeloid Malignancies	7	Full coding sequence (exons 1-2 are 5'UTR)
+TP53	NM_000546.6	chr17	-	Exons2-11	exons2-11	Myeloid Malignancies	3	Full coding sequence + canonical splice sites
+U2AF1	NM_006758.3	chr21	-	Exons2,6,8	exons2,6,8	Myeloid Malignancies	2	S34 (exon 2), Q157 (exon 6), and C-terminal exon 8
+WT1	NM_024426.6	chr11	-	Exons1-10	exons1-10	Myeloid Malignancies	7	Full coding sequence including exons 7 & 9 ZnF
+ZRSR2	NM_005089.4	chrX	+	Exons1-11	exons1-11	Myeloid Malignancies	7	Full coding sequence
+UBTF	NM_014233.4	chr17	-	Exons 9-14	exons9-14	AML/MDS	1	Exons 9-14 in 1 single 3 kb amplicon (exon 13 TD, extended PTDs, exon 9 TD)
+UBA1	NM_003334.4	chrX	+	Exons2-26	exons2-26	MDS/Vexas	5	Full coding including exon 3 M41 VEXAS hotspot & splice sites
+CHEK2	NM_007194.4	chr22	-	Exons 2 to 15,	exons2-15	MDS / CHIP	9	Full coding (3 kb intronic primers avoid chr2/7/10/13/15/16/X/Y pseudogenes)
+ZEB2	NM_014795.4	chr2	-	Exon8 Hotspot	exons8,10	B-ALL	2	Covers RefSeq exon 10 (H1038R codon on NM_014795.4) + exon 8
+NT5C2	NM_001351169.2	chr10	-	Exon9,11,15	exons9,10,11,13,14,15,16	B-ALL	4	Covers R238, R291, K359, R367, D407 across both 18-exon & 19-exon RefSeq numbering
+JAK1	NM_002227.4	chr1	-	V658F/R724H	exons14-16	B-ALL	1	Exons 14-16 (V658F, S703I, R724H) in 1 single 3 kb amplicon
+JAK3	NM_000215.4	chr19	-	M511I/A572V	exons11-13	B-ALL	1	Exons 11-13 (M511I, A572V, A573V) in 1 single 3 kb amplicon

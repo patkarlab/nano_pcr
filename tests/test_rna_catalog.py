@@ -74,9 +74,10 @@ def test_bundled_list_fusions_cli_without_explicit_path(capsys):
     assert "FIP1L1_PDGFRA_e11_e12" in out
 
 
-def test_poc_dna_targets_bed_plans_into_single_pool_at_3000bp():
+def test_focussed_51gene_dna_panel_catalog_and_select_dna_subset(capsys):
     import configparser
 
+    from nano_pcr.dna.catalog import default_dna_data_path, load_dna_panel_catalog
     from nano_pcr.dna.config import Settings as DnaSettings
     from nano_pcr.dna.targets import plan as plan_dna_units
     from nano_pcr.dna.targets import read_targets
@@ -84,6 +85,11 @@ def test_poc_dna_targets_bed_plans_into_single_pool_at_3000bp():
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     ini_path = os.path.join(repo_root, "examples", "poc_combined", "poc_settings.ini")
     bed_path = os.path.join(repo_root, "examples", "poc_combined", "dna_poc_targets.bed")
+    bundled_bed = default_dna_data_path("focussed_dna_panel.hg38.bed")
+
+    dna_cat = load_dna_panel_catalog()
+    assert len(dna_cat) == 51
+    assert os.path.exists(bundled_bed)
 
     cfg = configparser.ConfigParser()
     cfg.read(ini_path)
@@ -104,14 +110,36 @@ def test_poc_dna_targets_bed_plans_into_single_pool_at_3000bp():
         def resolve(self, chrom: str) -> str:
             return chrom
 
-    settings = DnaSettings(amplicon_size=3000, pools=1)
     genome = _GRCh38StubGenome()
-    targets = read_targets(bed_path, genome, settings)
-    units, pools = plan_dna_units(targets, genome, settings)
 
-    genes = {t.name.split("|", 1)[0] for t in targets}
-    assert len(genes) == 28
-    assert pools == 1, f"Expected single DNA pool at 3,000 bp, got {pools}"
-    assert len(units) == 40
-    assert all(not u.tiled or u.base_pool == 0 for u in units)
+    # 1. Full 51-gene Focused DNA Panel plans into 260 amplicons across 2 pools at 3,000 bp.
+    full_settings = DnaSettings(amplicon_size=3000, pools=1)
+    full_targets = read_targets(bed_path, genome, full_settings)
+    full_units, full_pools = plan_dna_units(full_targets, genome, full_settings)
+    genes = {t.name.split("|", 1)[0] for t in full_targets}
+    assert len(genes) == 51
+    assert len(full_targets) == 467
+    assert full_pools == 2
+    assert len(full_units) == 260
+
+    # 2. Subsetting via select_dna without editing the BED file plans non-tiled subsets into 1 single pool.
+    sub_settings = DnaSettings(
+        amplicon_size=3000,
+        pools=1,
+        select_dna="NPM1, CEBPA, UBTF, CALR, CSF3R, PAX5, JAK1, JAK3, SRSF2, IDH1, IDH2",
+    )
+    sub_targets = read_targets(bundled_bed, genome, sub_settings)
+    sub_units, sub_pools = plan_dna_units(sub_targets, genome, sub_settings)
+    assert {t.name.split("|", 1)[0] for t in sub_targets} == {
+        "NPM1", "CEBPA", "UBTF", "CALR", "CSF3R", "PAX5", "JAK1", "JAK3", "SRSF2", "IDH1", "IDH2"
+    }
+    assert sub_pools == 1
+    assert len(sub_units) == 14
+
+    # 3. CLI list-dna-genes works out of the box.
+    assert nano_pcr_main(["list-dna-genes", "--select", "UBTF,UBA1,CHEK2,ZEB2,NT5C2,JAK*"]) == 0
+    out = capsys.readouterr().out
+    for g in ("UBTF", "UBA1", "CHEK2", "ZEB2", "NT5C2", "JAK1", "JAK2", "JAK3"):
+        assert g in out
+
 
