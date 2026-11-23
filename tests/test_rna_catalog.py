@@ -72,3 +72,46 @@ def test_bundled_list_fusions_cli_without_explicit_path(capsys):
     assert "PAX5_PTD_e7_e2" in out
     assert "KMT2A_PTD_e2_e9_e2" in out
     assert "FIP1L1_PDGFRA_e11_e12" in out
+
+
+def test_poc_dna_targets_bed_plans_into_single_pool_at_3000bp():
+    import configparser
+
+    from nano_pcr.dna.config import Settings as DnaSettings
+    from nano_pcr.dna.targets import plan as plan_dna_units
+    from nano_pcr.dna.targets import read_targets
+
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    ini_path = os.path.join(repo_root, "examples", "poc_combined", "poc_settings.ini")
+    bed_path = os.path.join(repo_root, "examples", "poc_combined", "dna_poc_targets.bed")
+
+    cfg = configparser.ConfigParser()
+    cfg.read(ini_path)
+    assert int(cfg.get("amplicon", "amplicon_size")) == 3000
+
+    class _GRCh38StubGenome:
+        lengths = {
+            "chr1": 248956422, "chr2": 242193529, "chr3": 198295559, "chr4": 190214555,
+            "chr5": 181538259, "chr6": 170805979, "chr7": 159345973, "chr8": 145138636,
+            "chr9": 138394717, "chr10": 133797422, "chr11": 135086622, "chr12": 133275309,
+            "chr13": 114364328, "chr14": 107043718, "chr15": 101991189, "chr16": 90338345,
+            "chr17": 83257441, "chr18": 80373285, "chr19": 58617616, "chr20": 64444167,
+            "chr21": 46709983, "chr22": 50818468, "chrX": 156040895, "chrY": 57227415,
+        }
+        order = {name: rank for rank, name in enumerate(lengths)}
+        path = "GRCh38_stub"
+
+        def resolve(self, chrom: str) -> str:
+            return chrom
+
+    settings = DnaSettings(amplicon_size=3000, pools=1)
+    genome = _GRCh38StubGenome()
+    targets = read_targets(bed_path, genome, settings)
+    units, pools = plan_dna_units(targets, genome, settings)
+
+    genes = {t.name.split("|", 1)[0] for t in targets}
+    assert len(genes) == 28
+    assert pools == 1, f"Expected single DNA pool at 3,000 bp, got {pools}"
+    assert len(units) == 40
+    assert all(not u.tiled or u.base_pool == 0 for u in units)
+

@@ -6,11 +6,11 @@ For genomic DNA panels (`--mode dna`), you give it a BED file of targets and a r
 
 It is built on published software for multiplex primer design: the pool-level optimisation of SADDLE as implemented in Olivar, the tiling in alternating pools of primalscheme and Olivar, and the genome-wide specificity and variant checks of NGS-PrimerPlex and MPD. The file `DESIGN_BASIS.md` says for each part of the tool which published tool it follows and what was added.
 
-This is version 0.2.3 (`0.y.z` pre-production series; `1.0.0` is reserved for bench-validated clinical production). Every DNA and RNA design can be checked with independent scripts (`tools/verify_dna_design.py` and `tools/verify_rna_design.py`) that share zero code with `nano_pcr`.
+This is version 0.2.4 (`0.y.z` pre-production series; `1.0.0` is reserved for bench-validated clinical production). Every DNA and RNA design can be checked with independent scripts (`tools/verify_dna_design.py` and `tools/verify_rna_design.py`) that share zero code with `nano_pcr`.
 
 ## Unified pipeline (`DNA`, `RNA`, or `both` in one command)
 
-Design a combined Proof-of-Concept panel (`1 DNA tube + 1 RNA tube`, `umi = no` by default) selecting only the exact fusions and PTDs you wish to order:
+Design a combined Proof-of-Concept panel (`1 DNA tube` at `3,000 bp` covering 28 AML/MDS/MPN/MDS-MPN/ALL genes + `1 RNA tube` at `500 bp`, `umi = no` by default) selecting only the exact fusions and PTDs you wish to order:
 
     nano-pcr design examples/poc_combined/poc_settings.ini --genome /path/to/hg38.fa --gff3 /path/to/GRCh38_latest_genomic.gff.gz --bwa-index /path/to/hg38.fa
 

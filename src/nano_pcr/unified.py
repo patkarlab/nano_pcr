@@ -51,8 +51,8 @@ include_out_of_frame = yes
 include_reciprocal = no
 
 [amplicon]
-# DNA amplicon settings
-amplicon_size = 600
+# DNA amplicon settings (3,000 bp long-range Nanopore amplicons; 500-5,000 bp supported)
+amplicon_size = 3000
 size_tolerance = 0.10
 
 [product]

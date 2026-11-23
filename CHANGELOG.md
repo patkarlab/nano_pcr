@@ -3,6 +3,15 @@
 All notable changes to `nano_pcr` are documented in this file.
 Versioning follows [Semantic Versioning](https://semver.org/): versions `0.y.z` denote pre-production releases prior to wet-lab validation; `1.0.0` is reserved for the bench-validated clinical production release.
 
+## [0.2.4] - 2026-11-22
+
+### Changed / Added
+- **Long-amplicon (`3,000 bp`) DNA defaults for unified Nanopore panels:** Updated `examples/poc_combined/poc_settings.ini` and `nano-pcr example-settings` (`src/nano_pcr/unified.py`) to default DNA `[amplicon] amplicon_size = 3000` (`2,700-3,300 bp`) alongside `500 bp` (`300-700 bp`) RNA fusion amplicons, with guidance on `fetch-variants --amplicon-size 3000`, `~6:1` DNA:RNA mass pooling per Nanopore barcode, and optional `[groups]` separation for ultra-GC-rich *CEBPA*.
+- **Expanded 28-gene pan-haematology Proof-of-Concept DNA BED (`examples/poc_combined/dna_poc_targets.bed`):** Verified GRCh38 coordinates across **AML, MDS, MPN, MDS/MPN, and ALL** (*CSF3R*, *MPL*, *NRAS*, *DNMT3A*, *ZEB2*, *SF3B1*, *IDH1*, *KIT*, *NPM1*, *IKZF1*, *JAK2*, *PAX5*, *ABL1*, *NOTCH1*, *CBL*, *KRAS*, *PTPN11*, *FLT3*, *IDH2*, *TP53*, *UBTF* exons 9-14, *SRSF2*, *SETBP1*, *CALR*, *CEBPA* full CDS, *ASXL1*, *RUNX1*, *U2AF1*) designed to fit in **`1` single DNA PCR pool (`DNA_1`, `40` non-overlapping `3 kb` amplicons)**, verified by automated CI test (`tests/test_rna_catalog.py`).
+
+### Clinical / Panel Impact
+- Covers multi-exon clinical domains (*CEBPA* full coding sequence for single-read biallelic cis/trans phasing, *UBTF* exons 9-14 including extended and exon-9 TDs, *TP53* exons 5-9 DBD, *SF3B1* exons 14-16, *ASXL1* exon 13, *CSF3R* exons 14-17, *NOTCH1* HD & PEST) inside 1 amplicon each with zero intra-target primer blind spots and 1-tube DNA workflow.
+
 ## [0.2.3] - 2026-11-21
 
 ### Added
