@@ -3,6 +3,16 @@
 All notable changes to `nano_pcr` are documented in this file.
 Versioning follows [Semantic Versioning](https://semver.org/): versions `0.y.z` denote pre-production releases prior to wet-lab validation; `1.0.0` is reserved for the bench-validated clinical production release.
 
+## [0.2.6] - 2026-12-11
+
+### Added / Changed
+- **Initial 29-gene DNA-only bench-testing configuration (`examples/dna_initial_29genes/`):**
+  - Added `dna_29genes_targets.bed` (`237` GRCh38 RefSeq MANE Select coding/splice intervals) and `dna_29genes_settings.ini` (`mode = dna`, `amplicon_size = 3000`, `umi = no`, untailed for ONT Native Barcoding Kit V14 `SQK-NBD114.24`) covering all 20 `2027 ELN-IC` + `2027 ELN-LI` DNA genes (*NPM1*, *FLT3*, *CEBPA*, *DDX41*, *UBTF*, *IDH1*, *IDH2*, *NRAS*, *KRAS*, *PTPN11*, *TP53*, *RUNX1*, *ASXL1*, *BCOR*, *EZH2*, *SF3B1*, *SRSF2*, *STAG2*, *U2AF1*, *ZRSR2*) plus 9 core AML/MDS/MPN/T-ALL genes (*KIT*, *WT1*, *TET2*, *DNMT3A*, *PHF6*, *CALR*, *CSF3R*, *MPL*, *JAK2*).
+  - Plans into **`127` amplicons (`254` untailed primers) across `2` DNA pools (`DNA_1` + `DNA_2`)** at `3,000 bp` (verified in CI by `tests/test_rna_catalog.py`), and pre-populates `select_dna` in `examples/poc_combined/poc_settings.ini` with the same 29 genes for subsequent combined DNA+RNA runs.
+
+### Clinical / Panel Impact
+- Provides a ready-to-order `254`-primer initial genomic DNA wet-lab panel covering complete `2027 ELN` intensive and less-intensive AML risk stratification alongside canonical MPN (*JAK2*, *CALR*, *MPL*, *CSF3R*) and myeloid drivers (*DNMT3A*, *TET2*, *KIT*, *WT1*, *PHF6*).
+
 ## [0.2.5] - 2026-11-23
 
 ### Added / Changed

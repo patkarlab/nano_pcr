@@ -6,11 +6,17 @@ For genomic DNA panels (`--mode dna`), you give it a BED file of targets and a r
 
 It is built on published software for multiplex primer design: the pool-level optimisation of SADDLE as implemented in Olivar, the tiling in alternating pools of primalscheme and Olivar, and the genome-wide specificity and variant checks of NGS-PrimerPlex and MPD. The file `DESIGN_BASIS.md` says for each part of the tool which published tool it follows and what was added.
 
-This is version 0.2.5 (`0.y.z` pre-production series; `1.0.0` is reserved for bench-validated clinical production). Every DNA and RNA design can be checked with independent scripts (`tools/verify_dna_design.py` and `tools/verify_rna_design.py`) that share zero code with `nano_pcr`.
+This is version 0.2.6 (`0.y.z` pre-production series; `1.0.0` is reserved for bench-validated clinical production). Every DNA and RNA design can be checked with independent scripts (`tools/verify_dna_design.py` and `tools/verify_rna_design.py`) that share zero code with `nano_pcr`.
 
 ## Unified pipeline (`DNA`, `RNA`, or `both` in one command)
 
-Design a combined panel using the bundled **51-gene Focused DNA Panel** (`260` amplicons in `2` DNA pools at `3,000 bp`, or subsetted to any Proof-of-Concept gene list with `--select-dna`) alongside your chosen RNA fusions & PTDs (`--select` at `500 bp`, `umi = no` by default):
+Design the **initial 29-gene clinical DNA panel** (`2027 ELN-IC` + `2027 ELN-LI` + AML/MDS/MPN: `127` amplicons / `254` untailed primers in `2` DNA pools at `3,000 bp` for ONT Native Barcoding Kit V14 `SQK-NBD114.24`):
+
+    nano-pcr dna fetch-variants --targets examples/dna_initial_29genes/dna_29genes_targets.bed --amplicon-size 3000 --out examples/dna_initial_29genes/dna_29genes_variants.vcf.gz
+    nano-pcr design examples/dna_initial_29genes/dna_29genes_settings.ini --genome /path/to/hg38.fa --bwa-index /path/to/hg38.fa --variants examples/dna_initial_29genes/dna_29genes_variants.vcf.gz
+    nano-pcr dna verify dna_29genes_output/heme_dna29 examples/dna_initial_29genes/dna_29genes_targets.bed /path/to/hg38.fa
+
+Design a combined DNA + RNA panel (`examples/poc_combined/poc_settings.ini`, pre-configured with the 29 DNA genes via `select_dna` plus your chosen RNA fusions & PTDs at `500 bp`):
 
     nano-pcr design examples/poc_combined/poc_settings.ini --genome /path/to/hg38.fa --gff3 /path/to/GRCh38_latest_genomic.gff.gz --bwa-index /path/to/hg38.fa
 

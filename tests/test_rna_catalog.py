@@ -142,4 +142,20 @@ def test_focussed_51gene_dna_panel_catalog_and_select_dna_subset(capsys):
     for g in ("UBTF", "UBA1", "CHEK2", "ZEB2", "NT5C2", "JAK1", "JAK2", "JAK3"):
         assert g in out
 
+    # 4. Initial 29-gene DNA-only setup (examples/dna_initial_29genes) plans into 127 amplicons across 2 pools.
+    from nano_pcr.unified import _load_dna_from_unified_ini
+
+    dna29_ini = os.path.join(repo_root, "examples", "dna_initial_29genes", "dna_29genes_settings.ini")
+    dna29_settings = _load_dna_from_unified_ini(dna29_ini)
+    assert dna29_settings.amplicon_size == 3000
+    assert not dna29_settings.umi
+    assert dna29_settings.tail_forward == "" and dna29_settings.tail_reverse == ""
+    dna29_targets = read_targets(dna29_settings.targets, genome, dna29_settings)
+    dna29_units, dna29_pools = plan_dna_units(dna29_targets, genome, dna29_settings)
+    assert len({t.name.split("|", 1)[0] for t in dna29_targets}) == 29
+    assert len(dna29_targets) == 237
+    assert dna29_pools == 2
+    assert len(dna29_units) == 127
+
+
 
