@@ -454,3 +454,41 @@ def register_unified_commands(subparsers) -> None:
     val.add_argument("--gff3", required=True, help="RefSeq/GENCODE GFF3 or GTF")
     val.add_argument("--genome", required=True, help="indexed reference genome FASTA")
     val.set_defaults(run=rna_cli._validate_fusions)
+
+    pl = subparsers.add_parser(
+        "plate-order",
+        help="split an order.tsv (or combined_order.tsv) into pool-isolated 96-well plate CSV and Excel .xlsx files",
+    )
+    pl.add_argument("order_tsv", help="path to <prefix>.order.tsv or <prefix>.combined_order.tsv")
+    pl.add_argument("--out-dir", default="", help="output folder (default: <order_dir>/plate_orders)")
+    pl.add_argument("--prefix", default="", help="filename prefix (default: derived from order_tsv)")
+    pl.add_argument("--scale", default="25nm", help="synthesis scale code for vendor upload (default: 25nm)")
+    pl.add_argument("--purification", default="STD", help="purification code for vendor upload (default: STD)")
+    pl.add_argument("--fill", choices=["row", "column"], default="row",
+                    help="96-well fill direction: row (A01..A12, default) or column (A01..H01)")
+    pl.add_argument("--no-zero-pad", action="store_true", help="write wells as A1..H12 instead of A01..H12")
+    pl.add_argument("--stock-um", type=float, default=100.0, help="stock concentration per well in uM (default: 100)")
+    pl.add_argument("--target-nm", type=float, default=30.0,
+                    help="target final per-primer concentration in PCR in nM (default: 30)")
+    pl.set_defaults(run=_plate_order)
+
+
+def _plate_order(args) -> int:
+    from .core.plates import build_plate_orders
+
+    res = build_plate_orders(
+        order_tsv=args.order_tsv,
+        out_dir=args.out_dir,
+        prefix=args.prefix,
+        scale=args.scale,
+        purification=args.purification,
+        fill=args.fill,
+        zero_pad_wells=not args.no_zero_pad,
+        stock_um=args.stock_um,
+        target_primer_nm=args.target_nm,
+    )
+    print(f"Split {res['primers']} primers across {res['plates']} pool-isolated 96-well plate(s):")
+    print(f"  Excel workbook : {res['xlsx']}")
+    for csv_path in res["csvs"]:
+        print(f"  Vendor CSV     : {csv_path}")
+    return 0

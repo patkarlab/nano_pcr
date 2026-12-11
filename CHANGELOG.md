@@ -3,6 +3,15 @@
 All notable changes to `nano_pcr` are documented in this file.
 Versioning follows [Semantic Versioning](https://semver.org/): versions `0.y.z` denote pre-production releases prior to wet-lab validation; `1.0.0` is reserved for the bench-validated clinical production release.
 
+## [0.2.7] - 2026-12-11
+
+### Added
+- **Pool-isolated 96-well plate CSV & native Excel (`.xlsx`) order generator (`nano-pcr plate-order` & `tools/make_plate_order.py`, `src/nano_pcr/core/plates.py`):**
+  - Splits any DNA `<prefix>.order.tsv`, RNA `<prefix>.order.tsv`, or unified `<prefix>.combined_order.tsv` into strict pool-isolated 96-well vendor upload CSVs (`Well Position,Name,Sequence,Scale,Purification`, keeping `_F` and `_R` pairs side-by-side without ever splitting an amplicon pair across plates) plus a zero-dependency multi-tab `.xlsx` Excel workbook (`Summary_&_Pooling` molar recipe, per-plate tabs, and visual `8 x 12` `Plate_Maps`).
+
+### Clinical / Panel Impact
+- Eliminates manual plate-layout formatting and cross-pool multichannel pipetting errors when ordering 96-well synthesis plates (e.g., splitting the 252-primer `heme_dna29` design into `Pool1_Plate1` [96], `Pool1_Plate2` [34], `Pool2_Plate1` [96], and `Pool2_Plate2` [26]).
+
 ## [0.2.6] - 2026-12-11
 
 ### Added / Changed

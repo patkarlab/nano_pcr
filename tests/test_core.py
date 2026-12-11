@@ -150,3 +150,59 @@ def test_alt_or_fix_contig_recognition():
     assert is_alt_or_fix_contig("chr19_KN196484v1_fix")
     assert not is_alt_or_fix_contig("chr11")
     assert not is_alt_or_fix_contig("chrUn_KI270742v1")
+
+
+def test_plate_order_splits_252_primers_by_pool_into_csv_and_xlsx(tmp_path):
+    import csv
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    from nano_pcr.__main__ import main as nano_pcr_main
+
+    order_tsv = tmp_path / "heme_dna29.order.tsv"
+    lines = ["name\tsequence\tpool"]
+    # Simulate exact 130 primers (65 pairs) in Pool 1 and 122 primers (61 pairs) in Pool 2 = 252 primers.
+    for idx in range(1, 66):
+        lines.append(f"G1_{idx}_R\tACGTACGTACGTACGTACGT\t1")
+        lines.append(f"G1_{idx}_F\tTCGATCGATCGATCGATCGA\t1")
+    for idx in range(1, 62):
+        lines.append(f"G2_{idx}_F\tGCTAGCTAGCTAGCTAGCTA\t2")
+        lines.append(f"G2_{idx}_R\tATATGCGCATATGCGCATAT\t2")
+    order_tsv.write_text("\n".join(lines) + "\n")
+
+    out_dir = tmp_path / "plates_out"
+    assert nano_pcr_main(["plate-order", str(order_tsv), "--out-dir", str(out_dir)]) == 0
+
+    expected_csvs = [
+        ("heme_dna29_Pool1_Plate1.csv", 96, "A01", "H12", "G1_1_F", "G1_1_R"),
+        ("heme_dna29_Pool1_Plate2.csv", 34, "A01", "C10", "G1_49_F", "G1_49_R"),
+        ("heme_dna29_Pool2_Plate1.csv", 96, "A01", "H12", "G2_1_F", "G2_1_R"),
+        ("heme_dna29_Pool2_Plate2.csv", 26, "A01", "C02", "G2_49_F", "G2_49_R"),
+    ]
+    for fname, n_rows, first_well, last_well, first_name, second_name in expected_csvs:
+        cpath = out_dir / fname
+        assert cpath.exists()
+        with open(cpath, encoding="utf-8") as cf:
+            rows = list(csv.DictReader(cf))
+        assert len(rows) == n_rows
+        assert rows[0]["Well Position"] == first_well
+        assert rows[-1]["Well Position"] == last_well
+        # Forward and Reverse of each amplicon stay paired side-by-side and never mix pools!
+        assert rows[0]["Name"] == first_name
+        assert rows[1]["Name"] == second_name
+
+    xlsx_path = out_dir / "heme_dna29_96well_plates.xlsx"
+    assert xlsx_path.exists()
+    with zipfile.ZipFile(xlsx_path) as zf:
+        wb = ET.fromstring(zf.read("xl/workbook.xml"))
+        ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        sheet_names = [el.attrib["name"] for el in wb.findall(".//m:sheet", ns)]
+        assert sheet_names == [
+            "Summary_&_Pooling",
+            "Pool1_Plate1",
+            "Pool1_Plate2",
+            "Pool2_Plate1",
+            "Pool2_Plate2",
+            "Plate_Maps",
+        ]
+
